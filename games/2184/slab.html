@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Iron Quay • Last slab</title>
+<style>
+*{box-sizing:border-box}body{overflow:hidden;margin:0;background:#111e22;color:#f5f0dc;font:600 15px/1.3 "Segoe UI",Arial,sans-serif;user-select:none}
+#world{position:fixed;inset:0;z-index:-2}header,aside,footer,#guide{position:fixed;filter:drop-shadow(0 2px 9px #0003)}
+header,aside,#guide{background:linear-gradient(110deg,#0a1a20f2,#11212bd6);border:1px solid #fff2;border-radius:5px}
+header{top:22px;left:24px;padding:14px 20px 14px 15px;border-left:4px solid #f8b54a}b{font-weight:800;letter-spacing:.12em}small{font:700 12px Consolas,monospace;letter-spacing:.1em;color:#fac679}#info{font-size:16px;margin-top:5px}#device{color:#98e4d9;font-size:13px;margin-top:5px}
+aside{right:24px;top:22px;text-align:center;padding:8px 10px}#chart{display:block;width:clamp(122px,12vw,182px)}#bearing{font-size:12px;font-weight:800;letter-spacing:.07em}
+#guide[hidden],#device[hidden],#strips[hidden]{display:none}#guide{left:50%;bottom:79px;transform:translateX(-50%);padding:12px 22px;text-align:center;width:max-content;max-width:94vw}
+#goal{font-size:18px;letter-spacing:.01em}#detail{color:#bed2d2;font-size:15px;margin-top:3px}
+#strips{display:flex;gap:5px;justify-content:center;margin-bottom:9px}i{width:42px;height:4px;border-radius:1px;background:#ffffff35}i.on{background:#ffbb59}
+footer{transition:opacity .8s ease;width:100%;bottom:0;padding:22px 14px 17px;display:flex;gap:10px 24px;align-items:center;justify-content:center;background:linear-gradient(#08161b00,#08161bdf 39%);flex-wrap:wrap}footer span{white-space:nowrap}kbd{background:#eeeedd;border-radius:4px;padding:2px 6px;color:#14252b;font:bold 15px "Segoe UI",sans-serif;margin-right:6px}
+#flash{pointer-events:none;position:fixed;inset:0;opacity:0;box-shadow:inset 0 0 74px #eb4c18}
+@media(max-width:950px){header{left:10px;top:10px;padding:8px}aside{top:10px;right:10px}#chart{width:106px}#guide{bottom:98px}#goal,#info{font-size:15px}footer{gap:11px 14px}#detail,footer,kbd{font-size:13px}}
+@media(max-height:510px){#chart{width:85px}header,aside{top:4px;padding:5px}#guide{padding:5px;bottom:62px}#detail{display:none}footer{padding:10px;gap:7px 10px}#goal{font-size:14px}}
+#sight{position:fixed;top:50%;left:50%;width:6px;height:6px;background:white;border-radius:100%;border:1px solid #152026;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 3px #182429}
+#sight.locked{background:white;outline:2px solid #74fffa;outline-offset:6px;box-shadow:0 0 6px 4px #163e45}
+#sight.lit{background:#ffd487;outline:2px solid #ffcc72;outline-offset:5px}
+@media(max-width:1130px){footer{gap:9px 13px;font-size:13px}kbd{font-size:13px}#guide{bottom:96px}}
+@media(min-width:900px) and (min-height:530px){
+ #guide{bottom:auto;top:22px;max-width:44vw;background:#081b23c9}
+}
+@media(max-width:899px){#guide{top:12px;bottom:auto;max-width:43vw;padding:6px 8px}#detail{display:none}}
+#comfort{margin-top:8px;padding-top:7px;border-top:1px solid #d7ffef33;color:#ffcf7a;font-size:14px}
+@media(max-width:899px),(max-height:510px){#guide:has(#comfort:not([hidden])) #detail{display:block;font-size:12px}}
+#guide.hazard{background:#581d13ed;border-color:#ef8950}#guide.hazard i.on{background:#fff388}#guide.hazard #detail{color:#ffecce}
+ @media(max-width:899px){#guide #detail{display:block;font-size:12px}}
+ </style><body data-hold>
+<header><small>IRON QUAY &nbsp; / &nbsp; LAST SLAB</small><div id="info">Loading parking decks…</div><div id="device">DualSense · Press ✕ to connect</div></header>
+<aside><canvas id="chart" width="320" height="320"></canvas><div id="bearing"></div></aside>
+<div id="flash"></div><div id="guide"><div id="strips"><i></i><i></i><i></i><i></i></div><div id="goal">Opening the quay</div><div id="detail">Loading the local Blender model and physics</div><div id="comfort" hidden></div></div>
+<div id="sight"></div><footer></footer>
+<!--The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+--><script>{const r=[["asset","a/b892ac28a0dfc6ee.txt",7444008]],f="g/8a6fd25348c4ca27.js",m=r.reduce((t,e)=>t+e[2],0),c=(t,e)=>{const n=document.getElementById("goal"),o=document.getElementById("detail");n&&(n.textContent=t),o&&(o.textContent=e)};let d=0;const i=t=>(t/1048576).toFixed(1),l=()=>c("Downloading Iron Quay",i(d)+" of "+i(m)+" MB");async function g([t,e]){const n=await fetch(e);if(!n.ok)throw new Error(e+" "+n.status);const o=n.body.getReader(),u=[];let p=0;for(;;){const{done:h,value:s}=await o.read();if(h)break;u.push(s),p+=s.length,d+=s.length,l()}const w=new TextDecoder().decode(await new Blob(u).arrayBuffer()),a=document.createElement("script");a.type="application/octet-stream",a.id=t,a.textContent=w,document.body.append(a)}async function y(){l();const t=r.slice(),e=[];for(let o=0;o<4;o++)e.push((async()=>{for(;t.length;)await g(t.shift())})());await Promise.all(e),c("Opening the quay","Starting physics and models");const n=document.createElement("script");n.src=f,document.body.append(n)}y().catch(t=>{c("Download failed",String(t.message||t)+" (reload to retry)"),console.error(t)})}
+</script>

@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Iron Quay • Deck 01</title>
+<style>
+*{box-sizing:border-box}body{overflow:hidden;margin:0;background:#111e22;color:#f5f0dc;font:600 15px/1.3 "Segoe UI",Arial,sans-serif;user-select:none}
+#world{position:fixed;inset:0;z-index:-2}header,aside,footer,#guide{position:fixed;filter:drop-shadow(0 2px 9px #0003)}
+header,aside,#guide{background:linear-gradient(110deg,#0a1a20f2,#11212bd6);border:1px solid #fff2;border-radius:5px}
+header{top:22px;left:24px;padding:14px 20px 14px 15px;border-left:4px solid #f8b54a}b{font-weight:800;letter-spacing:.12em}small{font:700 12px Consolas,monospace;letter-spacing:.1em;color:#fac679}#info{font-size:16px;margin-top:5px}#device{color:#98e4d9;font-size:13px;margin-top:5px}
+aside{right:24px;top:22px;text-align:center;padding:8px 10px}#chart{display:block;width:clamp(122px,12vw,182px)}#bearing{font-size:12px;font-weight:800;letter-spacing:.07em}
+#guide[hidden],#device[hidden],#strips[hidden]{display:none}#guide{left:50%;bottom:79px;transform:translateX(-50%);padding:12px 22px;text-align:center;width:max-content;max-width:94vw}
+#goal{font-size:18px;letter-spacing:.01em}#detail{color:#bed2d2;font-size:15px;margin-top:3px}
+#strips{display:flex;gap:5px;justify-content:center;margin-bottom:9px}i{width:42px;height:4px;border-radius:1px;background:#ffffff35}i.on{background:#ffbb59}
+footer{transition:opacity .8s ease;width:100%;bottom:0;padding:22px 14px 17px;display:flex;gap:10px 24px;align-items:center;justify-content:center;background:linear-gradient(#08161b00,#08161bdf 39%);flex-wrap:wrap}footer span{white-space:nowrap}kbd{background:#eeeedd;border-radius:4px;padding:2px 6px;color:#14252b;font:bold 15px "Segoe UI",sans-serif;margin-right:6px}
+#flash{pointer-events:none;position:fixed;inset:0;opacity:0;box-shadow:inset 0 0 74px #eb4c18}
+@media(max-width:950px){header{left:10px;top:10px;padding:8px}aside{top:10px;right:10px}#chart{width:106px}#guide{bottom:98px}#goal,#info{font-size:15px}footer{gap:11px 14px}#detail,footer,kbd{font-size:13px}}
+@media(max-height:510px){#chart{width:85px}header,aside{top:4px;padding:5px}#guide{padding:5px;bottom:62px}#detail{display:none}footer{padding:10px;gap:7px 10px}#goal{font-size:14px}}
+#sight{position:fixed;top:50%;left:50%;width:6px;height:6px;background:white;border-radius:100%;border:1px solid #152026;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 3px #182429}
+#sight.locked{background:white;outline:2px solid #74fffa;outline-offset:6px;box-shadow:0 0 6px 4px #163e45}
+#sight.lit{background:#ffd487;outline:2px solid #ffcc72;outline-offset:5px}
+@media(max-width:1130px){footer{gap:9px 13px;font-size:13px}kbd{font-size:13px}#guide{bottom:96px}}
+@media(min-width:900px) and (min-height:530px){
+ #guide{bottom:auto;top:22px;max-width:44vw;background:#081b23c9}
+}
+@media(max-width:899px){#guide{top:12px;bottom:auto;max-width:43vw;padding:6px 8px}#detail{display:none}}
+#comfort{margin-top:8px;padding-top:7px;border-top:1px solid #d7ffef33;color:#ffcf7a;font-size:14px}
+@media(max-width:899px),(max-height:510px){#guide:has(#comfort:not([hidden])) #detail{display:block;font-size:12px}}
+</style><body>
+<header><small>IRON QUAY</small><div id="info">Loading parking decks…</div><div id="device">DualSense · Press ✕ to connect</div></header>
+<aside><canvas id="chart" width="320" height="320"></canvas><div id="bearing"></div></aside>
+<div id="flash"></div><div id="guide"><div id="strips"><i></i><i></i><i></i><i></i></div><div id="goal">Opening the quay</div><div id="detail">Loading the local Blender model and physics</div><div id="comfort" hidden></div></div>
+<div id="sight"></div><footer></footer>
+<!--The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+--><div id="build-stamp" style="position:fixed;left:8px;bottom:4px;z-index:9;font:10px/1.2 monospace;color:#fff8;background:#0004;padding:2px 5px;border-radius:3px;pointer-events:none">OVERRUN 2184 · c107c6e · built 2026-12-15 09:37 UTC</div><script type="application/json" id="kit-index">{"Tug": {"glb": "c95329437aeaf0af3842b67362df1ec69fb94373420235b7e8bcc3387f23918c", "blend": "5e21867ab40f5fa74a0c7d2fe72fde0075622692bf58654d7f4831aba299861c", "triangles": 21214, "draws": 17, "bytes": 2445792, "size": [2.04, 1.9, 4], "bounds": [[-1.02, 0.0, -2], [1.02, 1.9, 2]], "maps": 2, "normalMaps": 1, "parts": ["Bed", "Body", "Chassis", "Door_L", "Door_R", "Glass", "Hood", "Lamp", "Trim", "Tug", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"], "status": "candidate"}, "Hydrant": {"glb": "c4ae72ca0b70c6a6a5711c9a2b9b0dab37823f65993289332547f5c93cab20a0", "blend": "aac35f459fa4e7b2ddf88c9034eaac2046126a3eb08ae18fe996e8c23e7638ad", "triangles": 15834, "draws": 7, "bytes": 1322040, "size": [0.75, 1.262, 0.722], "bounds": [[-0.375, 0, -0.265], [0.375, 1.262, 0.457]], "maps": 4, "normalMaps": 1, "parts": ["Hydrant", "HydrantBody", "HydrantCap", "HydrantOutlet", "HydrantTether"], "status": "candidate"}, "Lamp": {"glb": "628e181d1a859287cc06a59b4a90d80bb537d54887683485ec639c6b9a2489a1", "blend": "fc3131393df8c7aff31c5f15776b06f2bc685b21dde42b0b6c3e5b1f427bb6ee", "triangles": 12240, "draws": 9, "bytes": 1209564, "size": [0.849, 6.953, 2.754], "bounds": [[-0.4245, 0, -0.341], [0.4245, 6.953, 2.413]], "maps": 4, "normalMaps": 1, "parts": ["Lamp", "LampBase", "LampHead", "LampLens", "LampMast", "LampSign"], "status": "candidate"}, "Container": {"glb": "31a1af1dec5ef50f2a3183bc685cdd0771ef23a4a9974a89f96e3457e20850d2", "blend": "82e10d0eb4cdedf9d1ac44845cf6ca5449a1378bcf444340ed3008a99d26d8ed", "triangles": 6820, "draws": 6, "bytes": 1809424, "size": [2.443, 2.592, 6.1895], "bounds": [[-1.2215, 0, -3.0335], [1.2215, 2.592, 3.156]], "maps": 2, "normalMaps": 1, "parts": ["Door_L", "Door_R", "Shell"], "status": "candidate"}, "Crate": {"glb": "3cc1cbdbdc857e5fe13f8c0e4d770e895880f1129707ab10213efcd4b08f808f", "blend": "ebf1fdcb90d12562954b65b74e8691fa72a66a357b188f877a4b91a748956139", "triangles": 4564, "draws": 11, "bytes": 1651084, "size": [1.526, 1.4235, 1.326], "bounds": [[-0.763, 0, -0.663], [0.763, 1.4235, 0.663]], "maps": 2, "normalMaps": 1, "parts": ["Lid", "Pallet", "Panel_Back", "Panel_Front", "Panel_Left", "Panel_Right"], "status": "candidate"}, "CareVan": {"glb": "82c99cced490d10039bcf86ecc66a16122ddafcf3d357e48eb98c193a4be046e", "blend": "8d4c6014bd29872d2fb1c0c7bbb71befc90cb911ae8ca3cbce63924ded269c90", "triangles": 11996, "draws": 18, "bytes": 1810296, "size": [2.64, 3.02985, 6.71], "bounds": [[-1.32, 0.00015, -3.45], [1.32, 3.03, 3.26]], "maps": 2, "normalMaps": 1, "parts": ["Body", "Cabin", "CareVan", "Chassis", "Door_RL", "Door_RR", "Glass", "Lamp", "Ramp", "Sprung", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"], "status": "candidate"}, "Fare": {"glb": "d3702e5272a173dbd011bc03a065822907322dda2a879210201ed24d5ed50f76", "blend": "1cfd56064c6f0332a425b4e60b33ec8dbd6114c01390710927ec0b92f2cf3941", "triangles": 8444, "draws": 19, "bytes": 1505180, "size": [2.194, 1.995, 4.04729], "bounds": [[-1.097, 0.0, -1.98], [1.097, 1.995, 2.06729]], "maps": 2, "normalMaps": 1, "parts": ["Body", "Chassis", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Fare", "Glass", "Lamp", "Lidar", "Sprung", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"], "status": "candidate"}}</script><script>{const i=[["asset","a/b892ac28a0dfc6ee.txt",7444008],["kit-Tug","a/364f4a3306dad303.txt",3261056],["kit-Hydrant","a/516e5f877acf0d03.txt",1762720],["kit-Lamp","a/2d4cfc7ef63c6ece.txt",1612752],["kit-Container","a/c7cc21d572dc6851.txt",2412568],["kit-Crate","a/2ebd290e525e76db.txt",2201448],["kit-CareVan","a/279f38cb68686954.txt",2413728],["kit-Fare","a/6db8c49b7f6b63b3.txt",2006908],["kit-Cordon","a/94b2a317098a8854.txt",871720],["kit-Decoy","a/9bdfb719603fb67a.txt",767440],["boss-Longhaul","a/longhaul.glb",3713392],["kit-VanguardLite","a/e13531877954f465.txt",3093292],["kit-Lifter","a/0bebe313fbb9c1ae.txt",1197224],["kit-Usher","a/c558a0b61edd1db2.txt",381024]],l="g/8d44bb0150e67a27.js",u=i.reduce((t,e)=>t+e[2],0),c=(t,e)=>{const a=document.getElementById("goal"),n=document.getElementById("detail");a&&(a.textContent=t),n&&(n.textContent=e)};let r=0;const s=t=>(t/1048576).toFixed(1),f=()=>c("Downloading Iron Quay",s(r)+" of "+s(u)+" MB");async function x([t,e]){const a=await fetch(e);if(!a.ok)throw new Error(e+" "+a.status);const n=a.body.getReader(),b=[];let m=0;for(;;){const{done:h,value:d}=await n.read();if(h)break;b.push(d),m+=d.length,r+=d.length,f()}const buf=await new Blob(b).arrayBuffer(),y=e.endsWith(".txt")?new TextDecoder().decode(buf):await new Promise((ok,fail)=>{const rd=new FileReader();rd.onload=()=>ok(rd.result.split(",")[1]);rd.onerror=fail;rd.readAsDataURL(new Blob([buf]))}),o=document.createElement("script");o.type="application/octet-stream",o.id=t,o.textContent=y,document.body.append(o)}async function g(){f();const t=i.slice(),e=[];for(let n=0;n<4;n++)e.push((async()=>{for(;t.length;)await x(t.shift())})());await Promise.all(e),c("Opening the quay","Starting physics and models");const a=document.createElement("script");a.src=l,document.body.append(a)}g().catch(t=>{c("Download failed",String(t.message||t)+" (reload to retry)"),console.error(t)})}
+</script>
