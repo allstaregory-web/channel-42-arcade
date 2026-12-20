@@ -162,6 +162,8 @@ p strong{font-weight:700;color:white}
 .roster{display:grid;gap:8px;margin-top:20px;max-width:560px}
 .member{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#060d20e6;border-left:3px solid var(--mint,#59ffc4);font-size:20px}
 .member span{color:#9fb3cf;font-size:15px;letter-spacing:2px}
+
+.localnote{color:#ffb547;font-size:.86em}
 </style>
 </head>
 <body>
@@ -344,7 +346,7 @@ const mods=[
  ['Phase drive','dash','Dash recharges 25% faster and damages machines on contact.','phase',3],
  ['Guardian','drone','Gain an orbiting drone that fires at the nearest machine.','orb',3],
  ['Sidewinder','scatter','Fire two bonus bolts with every third shot.','multi',3],
- ['Reinforced hull','shield','Add a permanent armor segment and repair two more.','armor',4],
+ ['Reinforced hull','shield','+1 armor segment for this run. Repair two more.','armor',4],
  ['Flux core','nova','Overdrive lasts 2 seconds longer and charges 20% faster.','flux',3],
  ['Recall field','rescue','Double rescue reach and repair one armor for every two people reached.','recall',1],
  ['Ion thrusters','dash','Move 12% faster and gain 0.3 seconds of protection after a hit.','speed',3],
@@ -605,9 +607,17 @@ const gearRows=[
 const roman=['I','II','III','IV','V'];
 const blankProfile=()=>({coins:0,xp:0,guns:[0],armor:0,tune:0,skin:'standard',cleared:[],
  stats:{runs:0,cleared:0,stages:0,kills:0,rescues:0,best:0,played:0}});
-let profile=blankProfile();
-try{const saved=JSON.parse(localStorage.getItem(profileKey)||'null');if(saved)profile={...profile,...saved,stats:{...profile.stats,...saved.stats}}}catch{}
+// Two tabs can share one profile. Every change reloads the stored copy first (refreshProfile), changes it,
+// and saves it with rev+1, so one tab never writes back a stale balance over another tab's banked coins.
+function storedProfile(){
+ try{const saved=JSON.parse(localStorage.getItem(profileKey)||'null');if(saved){const b=blankProfile();return {...b,...saved,stats:{...b.stats,...saved.stats}}}}catch{}
+ return null;
+}
+let profile=storedProfile()||blankProfile();
+function refreshProfile(){const s=storedProfile();if(s&&(s.rev||0)>=(profile.rev||0))profile=s;return profile}
+addEventListener('storage',e=>{if(e.key===profileKey)refreshProfile()});
 function saveProfile(){
+ profile.rev=(profile.rev||0)+1;
  try{localStorage.setItem(profileKey,JSON.stringify(profile))}catch{}
  try{window.C42?.save?.('last-signal',profile)}catch{}
 }
@@ -643,6 +653,7 @@ function earn(n,x,y){
 }
 function bankStage(){
  if(isHost())send({t:'clear',coins:run.stageCoins,score});
+ refreshProfile();
  const bonus=Math.round((25+10*wave)*coinMult());
  run.stageCoins+=bonus;
  const xp=Math.round(score/250)-run.xp;
@@ -651,6 +662,7 @@ function bankStage(){
  saveProfile();return bonus;
 }
 function finishRun(won){
+ refreshProfile();
  if(won){
   const bonus=Math.round(150*(1+sectors[run.sector].tier));
   run.coins+=bonus;profile.coins+=bonus;profile.stats.cleared++;
@@ -662,11 +674,12 @@ function finishRun(won){
 }
 function beginRun(index){
  run={sector:index,plan:planRun(index),coins:0,stageCoins:0,xp:0,retries:1,startLevel:levelOf()};
- profile.stats.runs++;profile.stats.played++;saveProfile();
+ refreshProfile();profile.stats.runs++;profile.stats.played++;saveProfile();
  try{window.C42?.event?.('last-signal','run_start',{sector:sectors[index].name})}catch{}
  reset();
 }
 function buy(price,apply){
+ refreshProfile();
  if(profile.coins<price){notify('Need '+(price-profile.coins)+' more coins');sound.fx('hurt');return false}
  profile.coins-=price;apply();saveProfile();sound.fx('ready');return true;
 }
@@ -684,7 +697,7 @@ const net={role:'solo',code:'',public:false,me:Math.random().toString(36).slice(
 const isClient=()=>net.role==='client';
 const isHost=()=>net.role==='host';
 function callsign(){
- if(!profile.callsign){profile.callsign='R-17 '+(100+Math.floor(Math.random()*900));saveProfile()}
+ if(!refreshProfile().callsign){profile.callsign='R-17 '+(100+Math.floor(Math.random()*900));saveProfile()}
  return profile.callsign;
 }
 function channel(name,onmsg){
@@ -848,7 +861,7 @@ function clientMessage(m){
 function clientLoad(m){
  if(m.w===1||run.sector!==m.sector||!run.plan.length||run.done){
   run={sector:m.sector,plan:m.plan,coins:0,stageCoins:0,xp:0,retries:0,startLevel:levelOf(),done:false};
-  profile.stats.runs++;profile.stats.played++;saveProfile();
+  refreshProfile();profile.stats.runs++;profile.stats.played++;saveProfile();
   score=kills=saves=chain=chainT=elapsed=0;record=false;
   me=player=makePlayer({...myCard()});
  }
@@ -2583,7 +2596,7 @@ function screen(name){
   });
   add('Back','back',back);
  }else if(mode==='multi'){
-  content=heading(callsign()+'  /  Level '+levelOf(),'Multiplayer')+'<p>Up to '+MAX_SQUAD+' players on one board. Split up anywhere; your squad shows green on the map.</p>';
+  content=heading(callsign()+'  /  Level '+levelOf(),'Multiplayer')+'<p>Up to '+MAX_SQUAD+' players on one board. Split up anywhere; your squad shows green on the map.</p>'+(window.C42?.channel?'':'<p class="localnote">Test mode: rooms only connect tabs of this browser until online play opens.</p>');
   add('Create public room','drone',()=>createRoom(true));
   add('Create private room','lock',()=>createRoom(false));
   add('Join with code','keys',()=>screen('joincode'));
@@ -2649,7 +2662,7 @@ function screen(name){
    const have=skinOpen(k);
    add(k.name,have?'skin':'lock',()=>{
     if(!have){notify('Unlocks at level '+k.level);sound.fx('hurt');return}
-    profile.skin=k.id;saveProfile();screen('skins');select(i,true);
+    refreshProfile();profile.skin=k.id;saveProfile();screen('skins');select(i,true);
    },{extra:'<span class="swatch" style="background:linear-gradient(90deg,'+k.shell+' 0 50%,'+k.glow+' 50%)"></span>'+(profile.skin===k.id?'<span class="equip">✓</span>':have?'':'<span class="equip price">LV '+k.level+'</span>')});
   });
   add('Back','back',back);initial=Math.max(0,skins.findIndex(k=>k.id===profile.skin));
