@@ -157,6 +157,11 @@ p strong{font-weight:700;color:white}
 .stripmap{position:absolute;left:640px;top:96px}.stripmap{background:#050c1ce6;padding:14px 18px;border-left:3px solid var(--ice)}.stripmap svg{width:400px;height:auto;display:block}
 #content.deploy{width:1000px}
 #content.deploy p{max-width:520px}
+#choices.multi{top:400px}#choices.room,#choices.wait,#choices.finding{top:560px}#choices.joincode{top:470px}
+.codein{margin-top:22px;width:300px;height:68px;font:900 italic 40px var(--black);letter-spacing:12px;text-transform:uppercase;text-align:center;color:#fff;background:#060d20ee;border:2px solid var(--ice);outline:none}
+.roster{display:grid;gap:8px;margin-top:20px;max-width:560px}
+.member{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#060d20e6;border-left:3px solid var(--mint,#59ffc4);font-size:20px}
+.member span{color:#9fb3cf;font-size:15px;letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -351,13 +356,25 @@ let mode='home',player,foes=[],shots=[],hazards=[],people=[],particles=[],rings=
 const actions={dash:false,nova:false};
 // Harder base than the first release, and it climbs every stage and every sector.
 const difficulty=()=>[.9,1.15,1.4][opts.level]*(1+.035*Math.max(0,wave-1)+.12*(sectors[run.sector]?.tier||0));
+// One R-17 unit. Co-op boards hold up to three; the host simulates them all (see coop.js).
+function makePlayer(o,remote=false){
+ const p={x:800,y:440,r:16,a:-PI/2,vx:0,vy:0,hp:[7,5,4][opts.level]+(o.armor||0),gun:o.gun||0,inv:0,boost:0,
+   dash:0,dx:0,dy:0,cd:0,charge:0,fire:0,volley:0,orbFire:0,kick:0,walk:0,downT:0,trail:[],
+   id:o.id,name:o.name||'R-17',skin:o.skin||'standard',tune:o.tune||0,remote,
+   ctrl:{mx:0,my:0,mag:0,fire:false,assist:false,mouse:false,a:-PI/2},act:{dash:false,nova:false},
+   mod:Object.fromEntries(mods.map(m=>[m[3],0]))};
+ p.max=p.hp;p.look=skins.find(k=>k.id===p.skin)||skins[0];
+ return p;
+}
+const alive=()=>squad.filter(m=>m.hp>0);
+// Run fn with `player` pointing at p (enemies, hits and pickups all read `player`).
+function as(p,fn){const keep=player;player=p;try{return fn()}finally{player=keep}}
 function reset(){
  if(!run.plan.length)run.plan=planRun(run.sector);
  if(!owns(opts.gun))opts.gun=0;
- player={x:800,y:440,r:16,a:-PI/2,vx:0,vy:0,hp:[7,5,4][opts.level]+profile.armor,gun:opts.gun,inv:0,boost:0,
-   dash:0,dx:0,dy:0,cd:0,charge:0,fire:0,volley:0,orbFire:0,kick:0,
-   mod:Object.fromEntries(mods.map(m=>[m[3],0]))};
- player.max=player.hp;
+ me=player=makePlayer({id:net.me||'solo',name:callsign(),armor:profile.armor,gun:opts.gun,skin:profile.skin,tune:profile.tune});
+ squad=[player];
+ if(net.role==='host')for(const m of net.members)if(m.id!==net.me)squad.push(makePlayer(m,true));
  wave=score=kills=saves=chain=chainT=elapsed=shake=hurt=flash=slow=deathT=0;record=false;
  run.coins=run.stageCoins=run.xp=0;run.done=false;
  nextWave();
@@ -366,16 +383,25 @@ function startPlay(){
  actions.dash=actions.nova=false;
  screen('play');sound.unlock();
 }
+function offerList(){
+ const list=mods.filter(m=>player.mod[m[3]]<m[4]&&(m[3]!=='heal'||player.hp<player.max-1||player.charge<80)),out=[];
+ for(let i=0;i<3&&list.length;i++)out.push(list.splice(Math.floor(Math.random()*list.length),1)[0]);
+ return out.length?out:[mods.at(-1)];
+}
 function offer(){
- const list=mods.filter(m=>player.mod[m[3]]<m[4]&&(m[3]!=='heal'||player.hp<player.max-1||player.charge<80));
- offered=[];for(let i=0;i<3&&list.length;i++)offered.push(list.splice(Math.floor(Math.random()*list.length),1)[0]);
- if(!offered.length)offered=[mods.at(-1)];
+ offered=offerList();
+ if(isHost()&&squad.length>1)offerAll();
  screen('upgrade');
 }
-function acquire(m){
+function applyMod(m){
  const p=player,id=m[3];p.mod[id]++;
  if(id==='armor'){p.max++;p.hp=Math.min(p.max,p.hp+3)}
  if(id==='heal'){p.hp=p.max;p.charge=100}
+}
+function acquire(m){
+ applyMod(m);
+ if(isClient()){clientPick(m);return}
+ if(isHost()&&squad.length>1){net.picks.add(me.id);allPicked();return}
  nextWave();
 }
 function ring(x,y,c,r=62,life=.31,width=3){rings.push({x,y,c,r,life,max:life,width})}
@@ -420,11 +446,14 @@ function damage(b,n){
 }
 function hit(){
  const p=player;if(p.inv>0||p.dash>0||p.hp<=0||clearing>=0)return;
- p.hp--;p.inv=1.3+p.mod.speed*.3;chain=chainT=0;hurt=.44;shake=11;slow=.107;
+ const mine=p===me;
+ p.hp--;p.inv=1.3+p.mod.speed*.3;chain=chainT=0;if(mine){hurt=.44;shake=11;slow=.107}
  ring(p.x,p.y,pink,106,.33,6);sparks(p.x,p.y,pink,25);rumble(.88,.85,240);sound.fx('hurt');
  hazards=hazards.filter(h=>distance(h,p)>140);
  if(p.hp===0){
-  deathT=1;ring(p.x,p.y,gold,180,.75,7);sparks(p.x,p.y,ice,82,490);persist();sound.fx('over');
+  ring(p.x,p.y,gold,180,.75,7);sparks(p.x,p.y,ice,82,490);sound.fx('over');
+  if(squad.length>1&&alive().length){p.downT=10;p.escortDrop=true;radioLine('SQUAD  /  '+p.name.toUpperCase(),'Unit down. Reinforcing at the shuttle in 10 seconds.',pink);}
+  else{deathT=1;persist()}
  }
 }
 function swap(i,direct=false){
@@ -440,10 +469,10 @@ function swap(i,direct=false){
  tag(p.x,p.y-40,guns[p.gun].name.toUpperCase(),guns[p.gun].color);sound.fx('select');
 }
 function shoot(x,y,a,v,dmg,c,r=5,arc=false,life=1.5){
- shots.push({x,y,a,vx:v*Math.cos(a),vy:v*Math.sin(a),dmg,c,r,arc,life});
+ shots.push({x,y,a,vx:v*Math.cos(a),vy:v*Math.sin(a),dmg,c,r,arc,life,owner:player});
 }
 function fire(p){
- const a=p.a,m=p.mod,g=guns[p.gun],dmg=g.dmg*(1+m.power*.22)*(1+.1*profile.tune),c=g.color;
+ const a=p.a,m=p.mod,g=guns[p.gun],dmg=g.dmg*(1+m.power*.22)*(1+.1*(p.tune??profile.tune)),c=g.color;
  const x=p.x+Math.cos(a)*14,y=p.y+Math.sin(a)*14;
  p.volley++;p.kick=1;p.fire+=g.delay/((p.boost>0?1.85:1)*(1+m.rate*.18));
  switch(p.gun){
@@ -473,27 +502,33 @@ function hostile(b,a,v=265,c=b.color,r=8){
  hazards.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,a,vx:v*Math.cos(a)*difficulty(),vy:v*Math.sin(a)*difficulty(),c,r,life:6});
 }
 function tickPlayer(dt){
- const p=player,m=p.mod,u=control();
+ const p=player,m=p.mod,u=p.remote?p.ctrl:control(),act=p.remote?p.act:actions,client=isClient();
  for(const k of ['inv','cd','boost','dash'])p[k]=Math.max(0,p[k]-dt);
  p.kick=Math.max(0,p.kick-dt*11);
- if(actions.nova&&p.charge>=100&&clearing<0){
+ if(client&&(act.nova||act.dash)){net.act.nova||=act.nova&&p.charge>=100;net.act.dash||=act.dash}
+ if(!client&&act.nova&&p.charge>=100&&clearing<0){
   p.charge=0;p.boost=5+2*m.flux;p.inv=Math.max(p.inv,1.25);hazards=[];
   for(const b of foes)if(distance(p,b)<675){b.stun=1.8;damage(b,b.type>=4?150:85)}
   ring(p.x,p.y,gold,1100,.75,13);ring(p.x,p.y,ice,900,.87,7);flash=.27;slow=.18;shake=12;
   tag(p.x,p.y-46,'OVERDRIVE',gold,1.2);sound.fx('nova');rumble(.65,.9,280);
  }
- if(actions.dash&&p.cd<=0){
+ if(act.dash&&p.cd<=0&&!p.remote){
   const a=u.mag>.05?Math.atan2(u.my,u.mx):u.fire?u.a:p.a;
   p.dx=Math.cos(a);p.dy=Math.sin(a);p.cd=2.25*Math.pow(.75,m.phase);p.dash=.166;p.inv=Math.max(.32,p.inv);
   ring(p.x,p.y,ice,50);sound.fx('dash');rumble(.23,.38,90);
  }
- actions.dash=actions.nova=false;
+ act.dash=act.nova=false;
+ if(p.remote){
+  if(u.fire&&p.fire<=0&&clearing<0){p.a=u.a;fire(p)}
+  p.fire=Math.max(-dt,p.fire-dt);
+  orbit(p,dt);return;
+ }
  const speed=296*(1+m.speed*.12);
  p.vx+=(u.mx*speed-p.vx)*(1-Math.exp(-26*dt));p.vy+=(u.my*speed-p.vy)*(1-Math.exp(-26*dt));
  if(p.dash>0){
   const x=p.x,y=p.y;p.x+=p.dx*1230*dt;p.y+=p.dy*1230*dt;confine(p);
   lineFX(x,y,p.x,p.y,ice,24,.165);sparks(x,y,ice,2,110);
-  if(m.phase)for(let b of foes)if(distance(p,b)<b.r+30){if(!b.phaseHit){damage(b,90*m.phase);b.phaseHit=true}}
+  if(m.phase&&!client)for(let b of foes)if(distance(p,b)<b.r+30){if(!b.phaseHit){damage(b,90*m.phase);b.phaseHit=true}}
  }else{
   p.x+=p.vx*dt;p.y+=p.vy*dt;confine(p);
   if(m.phase)for(let b of foes)b.phaseHit=false;
@@ -509,18 +544,23 @@ function tickPlayer(dt){
  }else if(u.mouse)p.a=u.a;
  else if(u.mag>.1)p.a+=delta(Math.atan2(u.my,u.mx),p.a)*Math.min(1,dt*13);
  p.fire=Math.max(-dt,p.fire-dt);
- if(u.fire&&p.fire<=0&&clearing<0)fire(p);
+ if(u.fire&&p.fire<=0&&clearing<0&&!client)fire(p);
+ p.firing=u.fire;
+ if(!client)orbit(p,dt);
+}
+function orbit(p,dt){
+ const m=p.mod;
  if(m.orb&&(p.orbFire-=dt)<=0){
   p.orbFire=.32;
   for(let i=0;i<m.orb;i++){
-   let o=drone(i),target=closest(foes,o,720);
+   let o=drone(i,p),target=closest(foes,o,720);
    if(target&&!inside(o.x,o.y))shoot(o.x,o.y,angle(o,target),880,13,mint,4);
   }
  }
 }
-function drone(i){
- const a=elapsed*2.3+TAU*i/player.mod.orb;
- return {x:player.x+Math.cos(a)*53,y:player.y+Math.sin(a)*53};
+function drone(i,p=player){
+ const a=elapsed*2.3+TAU*i/p.mod.orb;
+ return {x:p.x+Math.cos(a)*53,y:p.y+Math.sin(a)*53};
 }
 
 
@@ -602,6 +642,7 @@ function earn(n,x,y){
  if(x!==undefined&&n>=10)tag(x,y-64,'+'+n+' ◎',gold,1);
 }
 function bankStage(){
+ if(isHost())send({t:'clear',coins:run.stageCoins,score});
  const bonus=Math.round((25+10*wave)*coinMult());
  run.stageCoins+=bonus;
  const xp=Math.round(score/250)-run.xp;
@@ -629,6 +670,286 @@ function buy(price,apply){
  if(profile.coins<price){notify('Need '+(price-profile.coins)+' more coins');sound.fx('hurt');return false}
  profile.coins-=price;apply();saveProfile();sound.fx('ready');return true;
 }
+
+// Co-op multiplayer: up to three R-17 units on one board.
+// The host runs the whole simulation. Each guest moves its own R-17 locally, sends its position and
+// buttons to the host, and draws the board from the host's snapshots. Rooms are public (listed for
+// "Find room") or private (code only).
+// Transport: BroadcastChannel (tabs of one browser, for testing) until the Channel 42 site provides
+// window.C42.channel(name,onMessage) -> {send,close}, which carries the same messages online.
+let squad=[],me=null;
+const MAX_SQUAD=3;
+const net={role:'solo',code:'',public:false,me:Math.random().toString(36).slice(2,8),members:[],link:null,lobby:null,
+ hostId:'',heard:0,sendT:0,inT:0,announceT:0,act:{nova:false,dash:false},picks:new Set(),offers:{},searching:null};
+const isClient=()=>net.role==='client';
+const isHost=()=>net.role==='host';
+function callsign(){
+ if(!profile.callsign){profile.callsign='R-17 '+(100+Math.floor(Math.random()*900));saveProfile()}
+ return profile.callsign;
+}
+function channel(name,onmsg){
+ if(window.C42?.channel)return window.C42.channel('last-signal:'+name,onmsg);
+ if(typeof BroadcastChannel!=='function')return null;
+ const ch=new BroadcastChannel('c42-last-signal-'+name);
+ ch.onmessage=e=>{try{onmsg(e.data)}catch(err){console.error(err)}};
+ return {send:m=>ch.postMessage(m),close:()=>ch.close()};
+}
+const send=m=>{try{net.link?.send({...m,from:net.me})}catch(err){console.error(err)}};
+function roomCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function myCard(){return {id:net.me,name:callsign(),skin:profile.skin,armor:profile.armor,gun:opts.gun,tune:profile.tune,level:levelOf()}}
+
+// ---- Rooms ----
+function createRoom(pub){
+ closeRoom(true);
+ net.role='host';net.code=roomCode();net.public=pub;net.hostId=net.me;net.members=[myCard()];net.heard=performance.now();
+ net.link=channel('room-'+net.code,hostMessage);
+ if(!net.link){notify('This browser cannot open rooms');net.role='solo';return}
+ if(pub)net.lobby=channel('lobby',()=>{});
+ screen('room');
+}
+function joinRoom(code){
+ code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(code.length!==5){notify('Room codes have 5 letters or numbers');return}
+ closeRoom(true);
+ net.role='client';net.code=code;net.members=[];net.hostId='';net.heard=performance.now();net.joining=true;
+ net.link=channel('room-'+code,clientMessage);
+ if(!net.link){notify('This browser cannot join rooms');net.role='solo';return}
+ send({t:'join',card:myCard()});
+ notify('Joining room '+code+'...');
+ setTimeout(()=>{if(net.code===code&&net.joining){notify('No room with code '+code);closeRoom(true);screen('multi')}},3000);
+}
+function findRoom(){
+ closeRoom(true);
+ const seen=new Map(),lobby=channel('lobby',m=>{if(m.t==='room'&&m.count<m.max)seen.set(m.code,m)});
+ if(!lobby){notify('This browser cannot find rooms');return}
+ net.searching=lobby;screen('finding');
+ setTimeout(()=>{
+  if(net.searching!==lobby)return;
+  lobby.close();net.searching=null;
+  const open=[...seen.values()];
+  if(!open.length){notify('No public rooms right now. Create one!');screen('multi');return}
+  joinRoom(open[Math.floor(Math.random()*open.length)].code);
+ },2600);
+}
+function cancelFind(){if(net.searching){net.searching.close();net.searching=null}screen('multi')}
+function closeRoom(quiet=false){
+ if(net.searching){net.searching.close();net.searching=null}
+ if(net.link){send({t:net.role==='host'?'closed':'leave'});net.link.close()}
+ net.lobby?.close();
+ Object.assign(net,{role:'solo',code:'',public:false,members:[],link:null,lobby:null,hostId:'',joining:false});
+ net.picks=new Set();
+ if(!quiet)notify('Left the room');
+}
+function leaveRoom(){
+ if(mode!=='room'&&player&&!run.done){finishRun(false);run.done=true}
+ closeRoom();screen('multi');
+}
+function roster(){send({t:'roster',members:net.members,code:net.code,pub:net.public,host:net.me});if(mode==='room')screen('room')}
+
+// ---- Host side ----
+function hostMessage(m){
+ if(m.to&&m.to!==net.me)return;
+ const who=net.members.find(x=>x.id===m.from);
+ if(who)who.heard=performance.now();
+ if(m.t==='join'){
+  if(who){roster();return}
+  if(net.members.length>=MAX_SQUAD||mode!=='room'){send({t:'full',to:m.from,busy:mode!=='room'});return}
+  net.members.push({...m.card,heard:performance.now()});
+  notify(m.card.name+' joined');sound.fx('save');roster();
+ }else if(m.t==='leave'){
+  dropMember(m.from,'left');
+ }else if(m.t==='in'){
+  const p=squad.find(q=>q.id===m.from);if(!p||mode!=='play')return;
+  if(p.hp>0){Object.assign(p,{x:m.x,y:m.y,vx:m.vx,vy:m.vy,walk:m.walk,a:m.a,dash:m.dash,kick:m.kick});confine(p)}
+  if(m.gun>=0&&m.gun<guns.length)p.gun=m.gun;
+  p.ctrl={mx:0,my:0,mag:1,fire:!!m.fire,assist:false,mouse:false,a:m.a};
+  p.act.nova||=!!m.nova;
+ }else if(m.t==='pick'){
+  const p=squad.find(q=>q.id===m.from),mod=mods[m.i];
+  if(p&&mod&&!net.picks.has(p.id)){as(p,()=>applyMod(mod));net.picks.add(p.id);allPicked()}
+ }
+}
+function dropMember(id,why){
+ const k=net.members.findIndex(x=>x.id===id);if(k<0)return;
+ const [gone]=net.members.splice(k,1);notify(gone.name+' '+why);
+ const p=squad.find(q=>q.id===id);
+ if(p){squad.splice(squad.indexOf(p),1);for(const s of escort)if(s.leader===p)s.leader=me;net.picks.delete(id);if(mode==='upgrade'||mode==='wait')allPicked()}
+ roster();
+}
+// Called from nextWave on the host: every guest loads the same stage.
+function hostStage(){
+ if(!isHost())return;
+ send({t:'stage',w:wave,sector:run.sector,plan:run.plan,level:opts.level,
+  squad:squad.map(p=>({id:p.id,name:p.name,skin:p.skin,x:p.x,y:p.y,hp:p.hp,max:p.max}))});
+}
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
+function hostSend(dt){
+ if(!isHost())return;
+ const now=performance.now();
+ for(const x of net.members)if(x.id!==net.me&&now-(x.heard||now)>8000)dropMember(x.id,'lost connection');
+ if(now-net.sendT<50)return;net.sendT=now;
+ const unit=b=>[b.id,b.type,b.x|0,b.y|0,r2(b.a),Math.ceil(b.hp),r1(b.walk),b.blink>0?1:0,b.stun>0?1:0,b.attack>0?1:0,b.max];
+ send({t:'snap',w:wave,sc:score,k:kills,sv:saves,ws:waveSaves,tp:totalPeople,cl:clearing,ch:chain,al:alarmTime,sm:scanMeter,
+  coins:run.stageCoins,banked:run.coins,
+  sq:squad.map(p=>[p.id,p.x|0,p.y|0,r2(p.a),p.hp,p.max,Math.round(p.charge),r1(p.boost),p.mod.orb,r1(p.downT),r1(p.walk),p.vx|0,p.vy|0,p.gun,p.spawn||0,r1(p.inv)]),
+  f:foes.map(unit),fr:allies.map(unit),
+  pe:people.map(s=>[s.index,s.x|0,s.y|0,r2(s.a),s.name]),
+  es:escort.map(s=>[s.index,s.x|0,s.y|0,r2(s.a),r1(s.walk),s.name]),
+  sh:shots.map(s=>[s.x|0,s.y|0,s.vx|0,s.vy|0,s.c,s.r,r2(s.life)]),
+  hz:hazards.map(h=>[h.x|0,h.y|0,h.vx|0,h.vy|0,h.c,h.r,r2(h.life)])});
+}
+function hostRadio(who,words,c,d){if(isHost())send({t:'radio',who,words,c,d})}
+// Between stages every unit picks its own upgrade; the next stage starts when all have picked.
+function offerAll(){
+ net.picks=new Set();
+ for(const p of squad){
+  if(p===me)continue;
+  const list=as(p,offerList);
+  send({t:'offer',to:p.id,list:list.map(m=>mods.indexOf(m))});
+ }
+ setTimeout(()=>{if(isHost()&&(mode==='upgrade'||mode==='wait')){for(const p of squad)if(!net.picks.has(p.id)&&p!==me){as(p,()=>applyMod(mods.at(-1)));net.picks.add(p.id)}allPicked()}},30000);
+}
+function allPicked(){
+ if(!isHost())return;
+ if(squad.every(p=>net.picks.has(p.id)))nextWave();
+ else if(net.picks.has(me.id))screen('wait');
+}
+function hostEnd(won){if(isHost())send({t:'end',won})}
+function hostLobby(){if(isHost()){send({t:'lobby'});screen('room')}}
+
+// ---- Guest side ----
+function clientMessage(m){
+ if(m.to&&m.to!==net.me)return;
+ if(m.from===net.hostId||m.t==='roster')net.heard=performance.now();
+ if(m.t==='roster'){
+  net.joining=false;net.hostId=m.host;net.members=m.members;net.public=m.pub;
+  if(!net.members.some(x=>x.id===net.me)){closeRoom(true);notify('Removed from the room');screen('multi');return}
+  if(['multi','joincode','finding','room','home'].includes(mode))screen('room');
+ }else if(m.t==='full'){
+  if(!net.joining)return;
+  notify(m.busy?'That room is already in a run':'That room is full');closeRoom(true);screen('multi');
+ }else if(m.t==='closed'){
+  if(player&&!run.done&&mode!=='room'){finishRun(false);run.done=true}
+  closeRoom(true);notify('The host closed the room');screen('multi');
+ }else if(m.t==='stage')clientLoad(m);
+ else if(m.t==='snap')applySnap(m);
+ else if(m.t==='radio')radioLine(m.who,m.words,m.c,m.d);
+ else if(m.t==='offer'){offered=m.list.map(i=>mods[i]).filter(Boolean);if(!offered.length)offered=[mods.at(-1)];screen('upgrade')}
+ else if(m.t==='clear'){
+  run.stageCoins=m.coins;score=m.score;const bonus=bankStage();
+  tag(me.x,me.y-90,'STAGE CLEAR  +'+bonus+' ◎',gold,1.6);sound.fx('clear');persist();
+ }else if(m.t==='end'){
+  if(m.won){finishRun(true);run.done=true;screen('won')}else screen('over');
+ }else if(m.t==='lobby'){
+  if(!run.done){finishRun(false);run.done=true}
+  screen('room');
+ }
+}
+function clientLoad(m){
+ if(m.w===1||run.sector!==m.sector||!run.plan.length||run.done){
+  run={sector:m.sector,plan:m.plan,coins:0,stageCoins:0,xp:0,retries:0,startLevel:levelOf(),done:false};
+  profile.stats.runs++;profile.stats.played++;saveProfile();
+  score=kills=saves=chain=chainT=elapsed=0;record=false;
+  me=player=makePlayer({...myCard()});
+ }
+ opts.level=m.level;
+ wave=m.w;area=stageArea(wave);waveTime=waveSaves=0;clearing=-1;boss=null;deathT=0;
+ foes=[];people=[];shots=[];hazards=[];particles=[];rings=[];marks=[];beams=[];tags=[];allies=[];escort=[];radio=[];visited=[];
+ totalPeople=area.humans;
+ const mine=m.squad.find(q=>q.id===net.me)||m.squad[0];
+ squad=m.squad.map(q=>{
+  if(q.id===net.me){Object.assign(me,{x:mine.x,y:mine.y,hp:q.hp,max:q.max,vx:0,vy:0,dash:0,cd:0,inv:1.45,trail:[],a:-PI/2,spawn:0});return me}
+  const p=makePlayer({id:q.id,name:q.name,skin:q.skin},true);Object.assign(p,{x:q.x,y:q.y,tx:q.x,ty:q.y,hp:q.hp,max:q.max});return p;
+ });
+ player=me;trail=me.trail;
+ generateTown();
+ cam.x=me.x;cam.y=me.y;cam.z=1;cam.shx=cam.shy=0;
+ prepareCity();
+ radioLine('DISPATCH  /  '+area.name.toUpperCase(),area.news,ice,5);
+ startPlay();sound.fx('chime');
+}
+const pools={f:new Map(),fr:new Map()};
+function applySnap(m){
+ if(mode!=='play'&&mode!=='paused')return;
+ if(m.w!==wave)return;
+ score=m.sc;kills=m.k;saves=m.sv;waveSaves=m.ws;totalPeople=m.tp;clearing=m.cl;chain=m.ch;alarmTime=m.al;scanMeter=m.sm;
+ run.stageCoins=m.coins;
+ for(const q of m.sq){
+  let p=squad.find(s=>s.id===q[0]);if(!p)continue;
+  const [,x,y,a,hp,max,charge,boost,orb,downT,walk,vx,vy,gun,spawn,inv]=q;
+  if(p===me){
+   if(hp<p.hp){hurt=.44;shake=11;rumble(.88,.85,240);sound.fx('hurt');ring(p.x,p.y,pink,106,.33,6)}
+   if(spawn!==(p.spawn||0)||(p.hp<=0&&hp>0)){p.x=x;p.y=y;p.trail=[]}
+   Object.assign(p,{hp,max,charge,boost,downT,spawn,inv:Math.max(p.inv,inv)});p.mod.orb=orb;
+  }else{
+   Object.assign(p,{tx:x,ty:y,a,hp,max,charge,boost,downT,walk,vx,vy,gun,spawn});p.mod.orb=orb;
+   if(p.x===undefined||Math.hypot(p.x-x,p.y-y)>400){p.x=x;p.y=y}
+  }
+ }
+ const sync=(rows,pool,friend)=>{
+  const next=new Map(),out=[];
+  for(const r of rows){
+   const [id,type,x,y,a,hp,walk,blink,stun,attack,max]=r;
+   let b=pool.get(id);
+   if(!b){b={...botData[type],type,id,x,y,warp:0,timer:0,home:{x,y}};if(type===5)boss=b}
+   Object.assign(b,{tx:x,ty:y,a,hp,max,walk,blink:blink?.05:0,stun:stun?1:0,attack:attack?.3:0,friend});
+   if(friend)b.color=mint;
+   next.set(id,b);out.push(b);
+  }
+  for(const [id,b] of pool)if(!next.has(id)&&!friend&&!pools.fr.has(id)&&!m.fr.some(r=>r[0]===id))boom(b);
+  pool.clear();for(const [k,v] of next)pool.set(k,v);
+  return out;
+ };
+ foes=sync(m.f,pools.f,false);allies=sync(m.fr,pools.fr,true);
+ const walkers=(rows,list,follow)=>rows.map(r=>{
+  let s=list.find(o=>o.index===r[0]);
+  if(!s)s={index:r[0],r:14,walk:0,x:r[1],y:r[2]};
+  Object.assign(s,{tx:r[1],ty:r[2],a:r[3],name:follow?r[5]:r[4]});if(follow)s.walk=r[4];
+  return s;
+ });
+ const before=[...people,...escort];
+ people=walkers(m.pe,before,false);escort=walkers(m.es,before,true);
+ const lines=(rows,list)=>rows.map(r=>({x:r[0],y:r[1],vx:r[2],vy:r[3],c:r[4],r:r[5],life:r[6],a:Math.atan2(r[3],r[2])}));
+ shots=lines(m.sh);hazards=lines(m.hz);
+}
+function boom(b){
+ const big=b.type===4||b.type===5;
+ sparks(b.x,b.y,b.color,big?85:19,big?640:330);ring(b.x,b.y,b.color,big?205:62,big?.8:.32,big?9:3);
+ marks.push({x:b.x,y:b.y,size:big?106:random(33,55),life:Infinity,time:elapsed,seed:b.id});
+ sound.fx('explode');if(distance(b,me)<700)shake=Math.max(shake,big?15:2.3);
+ if(big){flash=.24;sound.fx('nova');rumble(.9,.7,350)}
+}
+// Guest frame: move my own R-17, glide everything else toward the host's last snapshot.
+function clientStep(dt){
+ const now=performance.now();
+ if(now-net.heard>8000){closeRoom(true);notify('Lost connection to the host');screen('multi');return}
+ if(me.hp>0){const x=me.x,y=me.y;tickPlayer(dt);me.walk+=Math.hypot(me.x-x,me.y-y)*.066}
+ cameraFollow(dt);
+ const k=Math.min(1,dt*14);
+ for(const list of [squad,foes,allies,people,escort])for(const o of list){
+  if(o===me||o.tx===undefined)continue;
+  o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;
+ }
+ for(const list of [shots,hazards])for(const s of list){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt}
+ const on=foes.some(q=>q.type===4);
+ for(const q of watchers){q.active=on;if(on)q.a=-PI*.25+.66*Math.sin(elapsed*.78+q.phase)}
+ if(now-net.inT>33){
+  net.inT=now;
+  send({t:'in',x:me.x,y:me.y,vx:me.vx,vy:me.vy,a:me.a,walk:me.walk,dash:me.dash,kick:me.kick,fire:!!me.firing,gun:me.gun,nova:net.act.nova});
+  net.act.nova=net.act.dash=false;
+ }
+}
+function clientPick(m){send({t:'pick',to:net.hostId,i:mods.indexOf(m)});screen('wait')}
+
+// Public rooms announce themselves while they wait for players.
+setInterval(()=>{
+ if(isHost()&&net.public&&net.lobby&&mode==='room')net.lobby.send({t:'room',code:net.code,count:net.members.length,max:MAX_SQUAD});
+ // Both sides ping every second, so menus, upgrade picks and pauses never look like a lost link.
+ if(net.link&&!net.joining)send({t:'ping'});
+ if(isClient()&&mode!=='play'&&performance.now()-net.heard>8000){closeRoom(true);notify('Lost connection to the host');screen('multi')}
+ if(isHost()&&mode!=='play'){const now=performance.now();for(const x of net.members)if(x.id!==net.me&&now-(x.heard||now)>8000)dropMember(x.id,'lost connection')}
+},1000);
+addEventListener('pagehide',()=>{if(net.link)closeRoom(true)});
 
 const districts=[
  {name:'Main Street',nx:3,ny:3,count:16,humans:4,relays:1,brief:'Bring the last residents to the shuttle.',
@@ -754,7 +1075,8 @@ function buildNav(){
 }
 function route(){
  flow.fill(30000);
- const q=[cell(player)];flow[q[0]]=0;
+ const q=[];for(const m of squad.length?squad:[player])if(m.hp>0){const c=cell(m);if(flow[c]){flow[c]=0;q.push(c)}}
+ if(!q.length){q.push(cell(player));flow[q[0]]=0}
  for(let i=0;i<q.length;i++){
   const k=q[i];
   for(const j of [k-1,k+1,k+nCols,k-nCols])if(nav[j]&&flow[j]>flow[k]+1){q.push(j);flow[j]=flow[k]+1}
@@ -773,6 +1095,7 @@ function pursuit(b){
  return angle(b,target);
 }
 function radioLine(who,words,c=ice,d=4){
+ hostRadio(who,words,c,d);
  if(radio.length>3)radio.splice(1,1);
  radio.push({who,words,c,d,t:0});
 }
@@ -787,8 +1110,11 @@ function nextWave(){
  foes=[];people=[];shots=[];hazards=[];particles=[];rings=[];marks=[];beams=[];tags=[];queue=[];
  allies=[];radio=[];trail=[];escort=[];visited=[];ending=false;totalPeople=area.humans;
  const p=player;
- Object.assign(p,{...junction(1,1),r:19,vx:0,vy:0,dash:0,cd:0,inv:1.45,fire:0,kick:0,boost:0,walk:0,a:-PI/2});
- if(wave>1)p.hp=Math.min(p.max,p.hp+1);
+ squad.forEach((m,i)=>{
+  const at=junction(1,1);at.x+=[0,-46,46][i]||0;
+  Object.assign(m,{...at,r:19,vx:0,vy:0,dash:0,cd:0,inv:1.45,fire:0,kick:0,boost:0,walk:0,a:-PI/2,trail:[{...at}],downT:0});
+  if(m.hp<=0)m.hp=Math.ceil(m.max/2);else if(wave>1)m.hp=Math.min(m.max,m.hp+1);
+ });
  checkpoint=JSON.stringify({player:p,wave,score,kills,saves,elapsed,runXp:run.xp});
  generateTown();
  for(let i=0;i<totalPeople;i++){
@@ -811,18 +1137,20 @@ function nextWave(){
   }
   confine(unit(type,o.x,o.y));
  }
- route();trail.push({x:p.x,y:p.y});region=0;
+ trail=me.trail;route();region=0;
  cam.x=p.x;cam.y=p.y;cam.z=1;cam.shx=cam.shy=0;
  prepareCity();
  radioLine('DISPATCH  /  '+area.name.toUpperCase(),area.news,ice,5);
  if(area.layout===1)radioLine('MERIDIAN  /  MUNICIPAL AI','R-17, cancel rescue. Those addresses are classified as vacant.',pink,4.8);
  if(area.layout===2)radioLine('MERIDIAN  /  MUNICIPAL AI','Pumps have been reassigned to protect server cooling.',pink,4.1);
  if(area.layout===3)radioLine('MERIDIAN  /  MUNICIPAL AI','You are carrying more passengers than the manifest permits.',pink,4.1);
+ hostStage();
  startPlay();sound.fx('chime');
 }
 function retry(){
  const s=JSON.parse(checkpoint);
- ({player,wave,score,kills,saves,elapsed}=s);run.xp=s.runXp||0;wave--;if(wave)player.hp-=1;
+ if(squad.length>1){({wave,score,kills,saves,elapsed}=s);run.xp=s.runXp||0;wave--;for(const m of squad)m.hp=Math.max(1,m.max-1);chain=chainT=deathT=slow=shake=hurt=flash=0;nextWave();return}
+ ({player,wave,score,kills,saves,elapsed}=s);me=player;squad=[player];run.xp=s.runXp||0;wave--;if(wave)player.hp-=1;
  chain=chainT=deathT=slow=shake=hurt=flash=0;nextWave();
 }
 
@@ -838,7 +1166,7 @@ function disabled(b){
   }
   radioLine('R-17  /  LOCAL LINK',dog?'Relay down. A search dog switched back to rescue mode.':'Relay down. Local machines are offline for four seconds.',mint);
   sound.fx('relay');ring(b.x,b.y,mint,915,1,8);
-  p.hp=Math.min(p.max,p.hp+1);
+  for(const m of alive())m.hp=Math.min(m.max,m.hp+1);
  }
  if(b.type===5)radioLine('DISPATCH','Carrier disabled. The station doors are opening.',mint);
 }
@@ -909,12 +1237,12 @@ function tickEnemy(b,dt){
 }
 function patrolAlly(b,i,dt){
  b.timer-=dt;
- let q=closest(foes,b,620),d=distance(player,b);
+ const lead=nearestUnit(b);let q=closest(foes,b,620),d=distance(lead,b);
  if(q&&b.timer<=0){
   b.timer=.46;shoot(b.x,b.y,angle(b,q),900,16,mint,4);
  }
  if((b.think=(b.think||0)-dt)<=0){b.think=.1;b.dir=pursuit(b)}
- const a=b.dir??angle(b,player),v=d>86+i*37?Math.min(407,d*2.7):0;
+ const a=b.dir??angle(b,lead),v=d>86+i*37?Math.min(407,d*2.7):0;
  b.a=q?angle(b,q):a;
  b.x+=Math.cos(a)*v*dt;b.y+=Math.sin(a)*v*dt;b.walk+=v*dt*.057;confine(b);
 }
@@ -924,7 +1252,7 @@ function tickShots(dt){
   if(inside(s.x,s.y)){s.life=0;sparks(s.x,s.y,s.c,4,100);continue}
   for(const b of foes){
    if(b.hp<=0||b.friend||Math.abs(s.x-b.x)>b.r+s.r||distance(s,b)>b.r+s.r)continue;
-   s.life=0;damage(b,s.dmg);sparks(s.x,s.y,s.c,5,146);
+   s.life=0;as(s.owner&&squad.includes(s.owner)?s.owner:me,()=>damage(b,s.dmg));sparks(s.x,s.y,s.c,5,146);
    if(s.arc){
     const seen=[b];let src=b;
     for(let i=0;i<2;i++){
@@ -938,39 +1266,52 @@ function tickShots(dt){
  for(const h of hazards){
   h.x+=h.vx*dt;h.y+=h.vy*dt;h.life-=dt;
   if(inside(h.x,h.y)){h.life=0;continue}
-  if(distance(h,player)<h.r+player.r-1){h.life=0;hit()}
+  for(const m of squad)if(m.hp>0&&distance(h,m)<h.r+m.r-1){h.life=0;as(m,hit);break}
  }
  hazards=hazards.filter(h=>h.life>0);
 }
 function rescue(dt){
- const p=player;
- if(distance(p,trail[0])>=8){trail.unshift({x:p.x,y:p.y});if(trail.length>65)trail.pop()}
- for(const s of [...people])if(distance(p,s)<(p.mod.recall?107:61)&&clear(p,s)){
-  people.splice(people.indexOf(s),1);escort.push(s);
-  energize(21);if(p.mod.recall&&(saves+escort.length)%2===0)p.hp=Math.min(p.hp+1,p.max);
-  ring(s.x,s.y,mint,92,.45);tag(s.x,s.y-46,s.name.toUpperCase()+'  /  FOLLOWING',mint,1.15);
-  sound.fx('save');rumble(.16,.21,80);
-  if(escort.length===1&&waveSaves===0){
-   radioLine(s.name.toUpperCase(),['I called for help. The dispatcher kept saying my building was empty.','The dogs used to lead us to high ground.','We waited on that platform all night.'][area.layout-1],mint);
+ // Each R-17 leads the people it reached; any unit at the shuttle unloads its own group.
+ for(const p of squad){
+  if(p.hp<=0){
+   if(p.escortDrop){p.escortDrop=false;const to=alive()[0];if(to)for(const s of escort)if(s.leader===p)s.leader=to}
+   continue;
+  }
+  if(!p.trail.length||distance(p,p.trail[0])>=8){p.trail.unshift({x:p.x,y:p.y});if(p.trail.length>65)p.trail.pop()}
+  for(const s of [...people])if(distance(p,s)<(p.mod.recall?107:61)&&clear(p,s)){
+   people.splice(people.indexOf(s),1);escort.push(s);s.leader=p;
+   as(p,()=>energize(21));if(p.mod.recall&&(saves+escort.length)%2===0)p.hp=Math.min(p.hp+1,p.max);
+   ring(s.x,s.y,mint,92,.45);tag(s.x,s.y-46,s.name.toUpperCase()+'  /  FOLLOWING',mint,1.15);
+   sound.fx('save');if(p===me)rumble(.16,.21,80);
+   if(escort.length===1&&waveSaves===0){
+    radioLine(s.name.toUpperCase(),['I called for help. The dispatcher kept saying my building was empty.','The dogs used to lead us to high ground.','We waited on that platform all night.'][area.layout-1],mint);
+   }
   }
  }
- for(let i=0;i<escort.length;i++){
-  const s=escort[i],goal=trail[Math.min(trail.length-1,(i+1)*7)],d=distance(s,goal);
+ const rank=new Map();
+ for(const s of escort){
+  const L=s.leader&&s.leader.hp>0?s.leader:alive()[0]||me;s.leader=L;
+  const i=rank.get(L)||0;rank.set(L,i+1);
+  const tr=L.trail.length?L.trail:[{x:L.x,y:L.y}];
+  const goal=tr[Math.min(tr.length-1,(i+1)*7)],d=distance(s,goal);
   if(d>1){
    s.a=angle(s,goal);const len=Math.min(dt*455,d,dt*d*10);
    s.walk+=len*.077;s.x+=Math.cos(s.a)*len;s.y+=Math.sin(s.a)*len;confine(s);
   }
  }
- const dock=distance(p,shuttle)<112;
- if(dock&&escort.length){
-  const n=escort.length;waveSaves+=n;saves+=n;points(750*n+250*n*(n-1));escort=[];earn(6*n);
-  tag(shuttle.x,shuttle.y-70,n+'  SAFE  /  +'+(750*n+250*n*(n-1)),mint,1.4);
-  ring(shuttle.x,shuttle.y,mint,152,.65);p.hp=Math.min(p.max,p.hp+1);sound.fx('clear');energize(n*11);
-  if(waveSaves===totalPeople)radioLine('SHUTTLE  /  '+area.name.toUpperCase(),locks()?'Everyone is aboard. Break the remaining locks to depart.':'Everyone is aboard. Closing doors.',mint);
- }
- if(dock&&waveSaves===totalPeople&&!locks()){
-  clearing=1.75;hazards=[];shots=[];points(wave*1500+(foes.length?0:3000));
-  const bonus=bankStage();tag(p.x,p.y-90,'STAGE CLEAR  +'+bonus+' ◎',gold,1.6);sound.fx('clear');persist();
+ trail=me.trail;
+ for(const p of alive()){
+  const dock=distance(p,shuttle)<112,group=escort.filter(s=>s.leader===p);
+  if(dock&&group.length){
+   const n=group.length;waveSaves+=n;saves+=n;points(750*n+250*n*(n-1));escort=escort.filter(s=>s.leader!==p);earn(6*n);
+   tag(shuttle.x,shuttle.y-70,n+'  SAFE  /  +'+(750*n+250*n*(n-1)),mint,1.4);
+   ring(shuttle.x,shuttle.y,mint,152,.65);p.hp=Math.min(p.max,p.hp+1);sound.fx('clear');as(p,()=>energize(n*11));
+   if(waveSaves===totalPeople)radioLine('SHUTTLE  /  '+area.name.toUpperCase(),locks()?'Everyone is aboard. Break the remaining locks to depart.':'Everyone is aboard. Closing doors.',mint);
+  }
+  if(dock&&waveSaves===totalPeople&&!locks()&&clearing<0){
+   clearing=1.75;hazards=[];shots=[];points(wave*1500+(foes.length?0:3000));
+   const bonus=bankStage();tag(p.x,p.y-90,'STAGE CLEAR  +'+bonus+' ◎',gold,1.6);sound.fx('clear');persist();
+  }
  }
 }
 const locks=()=>foes.filter(b=>b.type>=4&&b.hp>0).length;
@@ -990,19 +1331,32 @@ function step(dt){
  if(slow>0){slow-=dt;dt*=.45}
  elapsed+=dt;waveTime+=dt;tickFX(dt);
  if(deathT>0){
-  deathT-=dt;if(deathT<=0){persist();screen('over')}return;
+  deathT-=dt;if(deathT<=0){persist();hostEnd(false);screen('over')}return;
  }
  if(clearing>=0){
   clearing-=dt;
-  if(clearing<=0){persist();if(wave===run.plan.length){finishRun(true);run.done=true;screen('won')}else offer()}
+  if(clearing<=0){persist();if(wave===run.plan.length){finishRun(true);run.done=true;hostEnd(true);screen('won')}else offer()}
   return;
  }
  if((chainT-=dt)<=0)chain=0;
- const p=player,x=p.x,y=p.y;
- tickPlayer(dt);p.walk+=Math.hypot(p.x-x,p.y-y)*.066;cameraFollow(dt);surveillance(dt);
+ if(isClient()){clientStep(dt);return}
+ for(const m of squad){
+  if(m.hp<=0){
+   if(m.downT>0&&(m.downT-=dt)<=0&&alive().length){
+    Object.assign(m,{hp:Math.ceil(m.max/2),x:shuttle.x+40,y:shuttle.y,inv:2.5,trail:[]});confine(m);
+    ring(m.x,m.y,mint,140,.6,5);radioLine('SQUAD  /  '+m.name.toUpperCase(),'Back on the street.',mint);
+   }
+   continue;
+  }
+  const x=m.x,y=m.y;
+  as(m,()=>tickPlayer(dt));
+  if(!m.remote)m.walk+=Math.hypot(m.x-x,m.y-y)*.066;
+ }
+ cameraFollow(dt);surveillance(dt);
  if((flowTime-=dt)<=0)route();
+ const gone=()=>!alive().length;
  for(let i=0;i<foes.length;i++){
-  const b=foes[i];tickEnemy(b,dt);if(!p.hp)return;
+  const b=foes[i];as(nearestUnit(b),()=>tickEnemy(b,dt));if(gone())return;
   if(b.hp<=0||b.friend)continue;
   for(let j=0;j<i;j++){
    const e=foes[j];if(e.hp<=0||e.friend)continue;
@@ -1017,8 +1371,9 @@ function step(dt){
  }
  allies.forEach((b,i)=>patrolAlly(b,i,dt));
  tickShots(dt);foes=foes.filter(b=>b.hp>0&&!b.friend);
- if(!p.hp)return;
+ if(gone())return;
  rescue(dt);
+ hostSend(dt);
 }
 
 // From stage 3 (and in every later sector) shooters lead their shots at where R-17 is heading.
@@ -1030,6 +1385,13 @@ function aimLead(b,v){
  return Math.abs(delta(lead,b.locked))<.8?lead:b.locked;
 }
 
+// The R-17 a machine goes after: the nearest one that is still standing.
+function nearestUnit(b){
+ let best=me,d=Infinity;
+ for(const m of squad){if(m.hp<=0)continue;const k=distance(m,b);if(k<d){d=k;best=m}}
+ return best;
+}
+
 function surveillance(dt){
  const on=foes.some(q=>q.type===4&&q.hp>0);
  let spotted=false;
@@ -1037,15 +1399,16 @@ function surveillance(dt){
   q.active=on;
   if(!on)continue;
   q.a=-PI*.25+.66*Math.sin(elapsed*.78+q.phase);
-  if(distance(q,player)<456&&Math.abs(delta(q.a,angle(q,player)))<.31&&clear(q,player))spotted=true;
+  for(const m of squad)if(m.hp>0&&distance(q,m)<456&&Math.abs(delta(q.a,angle(q,m)))<.31&&clear(q,m))spotted=m;
  }
  alarmTime=Math.max(0,alarmTime-dt);
  if(!on){alarmTime=scanMeter=0;return}
  scanMeter=clamp(scanMeter+(spotted&&!alarmTime?.75:-.6)*dt,0,1);
  if(scanMeter>=1){
   scanMeter=0;alarmTime=9;let count=0;
-  for(let b of foes)if(b.type!==4&&distance(b,player)<1575){b.alert=9;count++}
-  ring(player.x,player.y,pink,740,1.12,6);sound.fx('alarm');rumble(.1,.45,110);
+  const t=spotted||player;
+  for(let b of foes)if(b.type!==4&&distance(b,t)<1575){b.alert=9;count++}
+  ring(t.x,t.y,pink,740,1.12,6);sound.fx('alarm');rumble(.1,.45,110);
   radioLine('MERIDIAN  /  TRAFFIC CONTROL',count?'Rescue unit identified. Route all nearby vehicles to intercept.':'Location recorded. No service units available.',pink);
  }
 }
@@ -1314,7 +1677,7 @@ function renderWorld(){
  gl.uniform1f(uniforms.time,elapsed);gl.uniform4f(uniforms.playerLight,player.x,player.y,player.kick,player.boost);
  gl.uniform2f(uniforms.shake,cam.shx,-cam.shy);camUniform(1);
  useBuffer(staticMesh);
- const subjects=[player,...people,...escort,...allies,...foes];
+ const subjects=[...squad,...people,...escort,...allies,...foes];
  for(const o of scene){
   if(o.kind!=='ground'&&!visible(o,o.hi?1470:1210,o.hi?1230:880))continue;
   let cut=false;
@@ -1331,10 +1694,11 @@ function renderWorld(){
   if(cut)camUniform(1);
  }
  meshPtr=0;
- for(const b of [...foes,...allies,...people,...escort,player])if(visible(b,1100,735)){
+ for(const b of [...foes,...allies,...people,...escort,...squad.filter(m=>m.hp>0)])if(visible(b,1100,735)){
   const w=b.r*3.8;
   flat(b.x,b.y,0,w,w*.85,'#02050b',1,5);
-  if(b.type===4||b===player)flat(b.x,b.y,1,w*1.5,w*1.5,b===player?ice:pink,.29,6);
+  const unit=squad.includes(b);
+  if(b.type===4||unit)flat(b.x,b.y,1,w*1.5,w*1.5,unit?(b===me?ice:mint):pink,.29,6);
  }
  for(const m of marks)if(visible(m))flat(m.x,m.y,-.5,m.size*2.5,m.size*2.5,'#020306',1,5);
  const shadeCount=meshPtr/9;
@@ -1349,8 +1713,10 @@ function renderWorld(){
  for(const b of foes)if(visible(b,1100,735))machine(b);
  for(const b of allies)if(visible(b))machine(b);
  for(const s of [...people,...escort])if(visible(s))walker(s,'civil');
- if(player.hp)walker(player,'player');
- for(let i=0;i<player.mod.orb;i++){const q=drone(i);cuboid(q.x,q.y,65,17,14,9,'#287995');cuboid(q.x,q.y,70,8,8,3,mint)}
+ for(const m of squad)if(m.hp>0&&visible(m,1100,735)){
+  walker(m,'player');
+  for(let i=0;i<m.mod.orb;i++){const q=drone(i,m);cuboid(q.x,q.y,65,17,14,9,'#287995');cuboid(q.x,q.y,70,8,8,3,mint)}
+ }
  useBuffer(dynMesh);gl.bufferData(gl.ARRAY_BUFFER,mesh.subarray(0,meshPtr),gl.DYNAMIC_DRAW);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  gl.drawArrays(gl.TRIANGLES,0,shadeCount);
@@ -1568,7 +1934,7 @@ function frame3D(b,angle=b.a,z0=0){
 const steel='#6d818e',black='#101d28',shell='#ecf5fc',accent='#ff6a21',red='#ea3128';
 function walker(b,kind){
  const human=kind==='civil',main=kind==='player',t=b.walk,alt=performance.now()*.003;
- const look=main?skinColors():null;
+ const look=main?(b!==me&&b.look?b.look:skinColors()):null;
  const armor=human?['#ffb848','#56b396','#e87242','#648bb4','#e9a14c','#9292ca'][b.index]:main?look.shell:b.blink?'#fff6d9':'#ae4b34';
  const glowC=main?look.glow:human?mint:'#ff4926',jacket=human?armor:main?look.jacket:'#723536';
  const breath=1.3*Math.sin(alt+b.x*.001);
@@ -1734,9 +2100,9 @@ function fallback(){
   if(o.hi)W.drawImage($('wall'),o.tex%2*627,Math.floor(o.tex/2)*627,627,627,o.x0,o.y0,o.w,o.h);
   else{W.fillStyle=o===shuttle.car?'#e0a358':'#627983';W.fillRect(o.x0,o.y0,o.w,o.h);W.fillStyle='#19242e';W.fillRect(o.x0+10,o.y0+10,o.w-21,o.h-21)}
  }
- for(const p of [player,...people,...escort,...foes,...allies]){
+ for(const p of [...squad.filter(m=>m.hp>0),...people,...escort,...foes,...allies]){
   const h=p.type===2?92:p.type===0?25:44;
-  W.save();W.translate(p.x,p.y-h*tilt/cosT);W.rotate(p.a);W.fillStyle=p===player?'#e3f2f8':p.color||mint;
+  W.save();W.translate(p.x,p.y-h*tilt/cosT);W.rotate(p.a);W.fillStyle=squad.includes(p)?(p===me?'#e3f2f8':mint):p.color||mint;
   W.fillRect(-p.r,-p.r*.7,p.r*2,p.r*1.4);W.fillStyle='#192b3a';W.fillRect(2,-p.r*.45,p.r,p.r*.9);
   for(let f of [-1,1])for(let s of [-1,1]){
    W.fillRect(f*p.r*.7-6,p.r*s-5,p.type===0?20:13,11);
@@ -1844,6 +2210,10 @@ function effects(){
  ctx.globalAlpha=1;ctx.shadowBlur=0;
 }
 function identifiers(){
+ for(const m of squad)if(m!==me&&m.hp>0&&visible(m,1100,735)){
+  const r=project(m.x,m.y,96);groundRing(m.x,m.y,30,mint,2.2);
+  tagLabel(m.name.toUpperCase(),r.x,r.y-18,mint,13);
+ }
  const p=player;
  if(p.hp>0){
   const c=p.boost>0?gold:ice,r=project(p.x,p.y,56);
@@ -1916,7 +2286,8 @@ function mapDraw(big){
  for(let a of allies)marker(a,ice,2.5);
  for(let s of people)marker(s,mint,4.3,1);
  marker(shuttle,gold,5.4,2);
- const p=player,X=x+p.x*scale,Y=y+p.y*scale;
+ for(const m of squad)if(m!==me&&m.hp>0)marker(m,mint,big?7:5,0);
+ const p=me,X=x+p.x*scale,Y=y+p.y*scale;
  ctx.save();ctx.translate(X,Y);ctx.rotate(p.a);ctx.scale(big?1.6:1,big?1.6:1);
  circle(0,0,8,'#031421');ctx.fillStyle=ice;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-6,-6);ctx.lineTo(-3,0);ctx.lineTo(-6,6);ctx.fill();ctx.restore();
  if(!big){
@@ -1977,6 +2348,10 @@ function hud(){
  cueRects=[];if(closestPerson)cue(closestPerson,mint,'RESCUE');
  if(escort.length||(!people.length&&!lock))cue(shuttle,gold,'EVAC');
  if(lock&&(!closestPerson||distance(p,lock)<850))cue(lock,pink,lock.name);
+ for(const m of squad)if(m!==me&&m.hp>0&&!visible(m,780,430))cue(m,mint,m.name.toUpperCase());
+ const down=squad.filter(m=>m.hp<=0&&m.downT>0);
+ if(me.hp<=0&&me.downT>0)tagLabel('UNIT DOWN   /   REINFORCING IN '+Math.ceil(me.downT)+'s',800,420,pink,22);
+ else if(down.length)tagLabel(down.map(m=>m.name.toUpperCase()+' DOWN '+Math.ceil(m.downT)+'s').join('   '),800,84,pink,15);
  let objective=escort.length?'LEAD SURVIVORS TO THE SHUTTLE':people.length?'REACH THE GREEN SIGNALS':locks()?'DESTROY THE RED LOCKS':'RETURN TO THE SHUTTLE';
  tagLabel(objective,800,48,'#f1f7fc',17);
  if(radio.length){
@@ -2113,6 +2488,7 @@ function adjust(i,d){
  persist();sound.fx('select');
  $('choices').children[sel].querySelector('.value').outerHTML=settingValue(i);
 }
+const escapeHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function heading(k,h){return '<div class="eyebrow">'+k+'</div><h1>'+h+'</h1>'}
 function showPreview(){
  let i=sel<guns.length?sel:opts.gun,g=guns[i];
@@ -2161,11 +2537,17 @@ function back(){
  else if(mode==='paused')startPlay();
  else if(mode==='over'||mode==='won')leaveRun();
  else if(['weapons','gear','skins'].includes(mode))screen('armory');
- else if(['deploy','armory'].includes(mode))screen('home');
+ else if(mode==='deploy')screen(isHost()?'room':'home');
+ else if(mode==='armory'||mode==='multi')screen('home');
+ else if(mode==='joincode')screen('multi');
+ else if(mode==='finding')cancelFind();
+ else if(mode==='room')leaveRoom();
  else if(['settings','guide'].includes(mode))screen(parentMenu);
 }
 function leaveRun(){
+ if(isClient()){leaveRoom();return}
  if(!run.done&&player){finishRun(false);run.done=true}
+ if(isHost()){hostLobby();return}
  screen('home');
 }
 function openMenu(name){parentMenu=mode==='paused'?'paused':'home';screen(name)}
@@ -2186,7 +2568,7 @@ function screen(name){
  let content='',initial=0;
  const add=(name,icon,go,extra={})=>choices.push({name,icon,go,...extra});
  if(mode==='home'){
-  add('Ready up','play',()=>screen('deploy'));add('Armory','aim',()=>screen('armory'));add('How to play','pad',()=>openMenu('guide'));add('Settings','gear',()=>openMenu('settings'));
+  add('Solo','play',()=>screen('deploy'));add('Multiplayer','drone',()=>screen('multi'));add('Armory','aim',()=>screen('armory'));add('How to play','pad',()=>openMenu('guide'));add('Settings','gear',()=>openMenu('settings'));
  }else if(mode==='guide'){
   content=heading('Field manual','How to play')+
    '<p>You are R-17, a rescue android. Reach <strong style="color:#64ffcb">green signals</strong> and lead people to the <strong style="color:#ffc264">shuttle</strong>. Destroy red relays to free a patrol dog. Defeat the final carrier and return to the shuttle.</p>'+
@@ -2200,6 +2582,30 @@ function screen(name){
    add(title,['aim','sound','sound','pad','aim','pad','nova','sound'][i],d=>adjust(i,d),{setting:true,index:i});
   });
   add('Back','back',back);
+ }else if(mode==='multi'){
+  content=heading(callsign()+'  /  Level '+levelOf(),'Multiplayer')+'<p>Up to '+MAX_SQUAD+' players on one board. Split up anywhere; your squad shows green on the map.</p>';
+  add('Create public room','drone',()=>createRoom(true));
+  add('Create private room','lock',()=>createRoom(false));
+  add('Join with code','keys',()=>screen('joincode'));
+  add('Find room','map',findRoom);
+  add('Back','back',back);
+ }else if(mode==='joincode'){
+  content=heading('Multiplayer','Join with code')+'<p>Type the 5-character code your friend sees in their room.</p><input id="codein" class="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC23" aria-label="Room code">';
+  add('Join','play',()=>joinRoom($('codein')?.value));
+  add('Back','back',back);
+ }else if(mode==='finding'){
+  content=heading('Multiplayer','Finding a room')+'<p>Looking for a public room with space...</p>';
+  add('Cancel','back',cancelFind);
+ }else if(mode==='room'){
+  const host=isHost(),list=net.members.map(x=>'<div class="member"><b>'+escapeHTML(x.name)+'</b><span>LV '+(x.level|0)+(x.id===(net.hostId||net.me)?'  /  HOST':'')+(x.id===net.me?'  /  YOU':'')+'</span></div>').join('');
+  content=heading((net.public?'Public':'Private')+' room  /  '+net.members.length+' of '+MAX_SQUAD,'Room '+net.code)+
+   '<p>'+(net.public?'Anyone can join with Find room, or with this code.':'Only people with this code can join.')+'</p><div class="roster">'+list+'</div>';
+  if(host)add('Start run','play',()=>screen('deploy'));
+  else add('Waiting for the host to start','pad',()=>notify('The host picks the section and starts the run'));
+  add('Leave room','back',leaveRoom);
+ }else if(mode==='wait'){
+  content=heading('Squad','Waiting for your squad')+'<p>The next stage starts when everyone has picked an upgrade.</p>';
+  add('Leave room','back',leaveRoom);
  }else if(mode==='deploy'){
   const L=levelOf(),next=xpFor(L+1),prev=xpFor(L);
   content=heading('Level '+L+'  /  '+(profile.xp-prev).toLocaleString()+' of '+(next-prev).toLocaleString()+' XP to level '+(L+1),'The Strip')+
@@ -2254,8 +2660,9 @@ function screen(name){
    '<div class="stats">'+[['SCORE',fmt(score,8)],['STAGE',wave+'/'+run.plan.length],['COINS',(run.coins+(paused?run.stageCoins:0))+' ◎'],['LEVEL',levelOf()],['RESCUED',saves]].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('')+'</div>';
   if(won)content+='<p>'+saves+' residents made it out. Run bonus included: you banked '+run.coins+' coins this run.'+(levelOf()>run.startLevel?' Level up! You are now level '+levelOf()+'.':'')+'</p>';
   if(mode==='over')content+='<p>'+(run.stageCoins?'Lost '+run.stageCoins+' unbanked coins from this stage. ':'')+'Banked this run: '+run.coins+' coins.'+(run.retries?' One backup signal left: retry this stage once.':' No backup signals left.')+'</p>';if(paused){add('Resume','play',startPlay);add('How to play','pad',()=>openMenu('guide'));add('Settings','gear',()=>openMenu('settings'))}
-  else if(won)add('Return to base','home',leaveRun);else{if(run.retries)add('Retry stage','play',()=>{run.retries--;run.stageCoins=0;retry()});add('Return to base','home',leaveRun)}
-  if(paused)add('Abandon run','home',leaveRun);
+  else if(isClient()){add('Waiting for the host','pad',()=>notify('The host decides what happens next'));add('Leave room','back',leaveRoom)}
+  else if(won)add(isHost()?'Back to the room':'Return to base','home',leaveRun);else{if(run.retries)add('Retry stage','play',()=>{run.retries--;run.stageCoins=0;retry()});add(isHost()?'Back to the room':'Return to base','home',leaveRun)}
+  if(paused)add(isClient()?'Leave room':isHost()?'End run for the squad':'Abandon run','home',leaveRun);
  }else if(mode==='upgrade'){
   const nx=stageArea(wave+1);
   content=heading(area.name+'  /  '+waveSaves+' evacuated  /  '+run.coins+' coins banked','Choose an upgrade')+'<p>Stage '+(wave+1)+' of '+run.plan.length+' &nbsp; / &nbsp; '+nx.name+' &nbsp; • &nbsp; '+nx.brief+'</p>';
@@ -2371,6 +2778,7 @@ addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
 addEventListener('wheel',e=>{if(mode==='play')swap(player.gun+Math.sign(e.deltaY))});
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target?.tagName==='INPUT'){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();activate()}else if(e.code==='Escape')back();return}
  const k=e.code;
  if(['Space','Enter','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(k))e.preventDefault();
  if(e.repeat)return;
