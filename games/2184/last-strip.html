@@ -120,6 +120,10 @@ p strong{font-weight:700;color:white}
 .gate b{width:13px;height:13px;background:white;box-shadow:0 0 12px var(--ice)}
 #buttons{font-size:19px;color:var(--mint);height:26px}
 #threshold{font-size:16px;color:#bdd0e8;line-height:1.4;margin:10px 0 0}
+
+/* Phones (short side <= 560 px): smaller logo, home menu in two columns so the buttons can grow (see fitChoices). */
+body.phone #title{scale:.66;transform-origin:0 0;top:104px}
+body.phone #choices.home{top:300px;grid-template-columns:repeat(2,auto);column-gap:18px}
 #world{position:absolute;inset:0;width:1600px;height:900px;background:#06111b}
 :root{--pink:#ff6a33;--ice:#5febf5}
 #sky{object-position:58% 50%}
@@ -2480,12 +2484,27 @@ function fullscreen(){
  catch{notify('Press F11 for fullscreen')}
 }
 function mute(){opts.mute=!opts.mute;if(opts.mute)stopVoice();persist();sound.sync();syncToolbar()}
+// Phones: the 1600x900 stage shrinks to ~40%, so menu buttons get scaled back up to a thumb-sized
+// ~50 px (up to 1.8x) wherever the list still fits above the footer. Tablets and PCs are unchanged.
+let uiBoost=1;
 function layout(){
- $('stage').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1600,innerHeight/900)+')';
+ const s=Math.min(innerWidth/1600,innerHeight/900),phone=Math.min(innerWidth,innerHeight)<=560;
+ $('stage').style.transform='translate(-50%,-50%) scale('+s+')';
+ document.body.classList.toggle('phone',phone);
+ uiBoost=phone?clamp(50/(69*s),1,1.8):1;
+ fitChoices();
  skyCanvas.width=Math.min(1920,innerWidth);skyCanvas.height=skyCanvas.width*innerHeight/innerWidth;
  const w=clamp(Math.round(Math.min(innerWidth,innerHeight*16/9)*devicePixelRatio/16),72,132);
  canvas.width=w*16;canvas.height=w*9;resizeWorld(w);
  if(player&&mode!=='home')paint();
+}
+function fitChoices(){
+ const el=$('choices');if(!el)return;
+ el.style.transform='';
+ if(uiBoost<=1||el.hidden||mode==='upgrade')return;
+ const room=900-100-el.offsetTop,wide=1600-40-el.offsetLeft;
+ const b=Math.max(1,Math.min(uiBoost,room/Math.max(1,el.offsetHeight),wide/Math.max(1,el.offsetWidth)));
+ if(b>1){el.style.transformOrigin='0 0';el.style.transform='scale('+b.toFixed(3)+')'}
 }
 function settingValue(i){
  const [label,k,vals]=lines[i];
@@ -2688,7 +2707,7 @@ function screen(name){
   b.onpointermove=e=>{if(e.movementX||e.movementY){inputStyle(false);if(i!==sel)select(i)}};
   b.onclick=e=>{select(i,true);activate(Number(e.target.dataset.dir)||1)};
  });
- select(initial,true);syncToolbar();
+ select(initial,true);syncToolbar();fitChoices();
 }
 
 
