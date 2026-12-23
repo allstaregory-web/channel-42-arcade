@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Robotron 2184 • Last Signal</title>
+<title>Last Signal • Channel 42 Arcade</title>
 <meta name="claude:search" content="A twin-stick rescue shooter set in a rainy neon city in 2184. You play a rescue android who leads residents to a shuttle while fighting machines across a run of stages, then spends coins in an armory on weapons, armor and skins. Top-down arcade action with a city map of unlockable sectors.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff284f' d='M12 3h8L9 37H1zM23 3h8L20 37h-8zM34 3h6L31 37h-8z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff6933' d='M6 26h9l-2 11H4zM19 15h9l-4 22h-9zM32 4h8l-6 33h-8z'/%3E%3C/svg%3E">
 <style>:root{color-scheme:dark;--pink:#ff3054;--ice:#4ce9ff;--mint:#64ffcb;--type:"Bahnschrift","Segoe UI",Arial,sans-serif;--black:"Segoe UI Black","Arial Black",Arial,sans-serif}
 *{box-sizing:border-box}
 body{background:#040815;margin:0;overflow:hidden;color:#f3f7ff;cursor:default;user-select:none;touch-action:none;font-family:var(--type);font-weight:600}
@@ -22,21 +22,16 @@ button:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
 #top,footer{position:absolute;left:72px;right:72px;display:flex;align-items:center;justify-content:space-between;letter-spacing:2px}
 #top{top:36px;height:46px}
 .brand,.right,#device,#help,#best{display:flex;align-items:center}
-.brand{font:900 19px var(--black);letter-spacing:3px;gap:9px;font-style:italic}
-.brand span{font:600 18px var(--type);letter-spacing:4px;font-style:italic}
-.brand svg{margin-right:1px}
 .right{gap:22px;font-size:15px;font-weight:650;text-shadow:0 2px 5px #000}
 .right button{height:45px;min-width:36px;filter:drop-shadow(0 2px 4px #06081599)}
 .right button:hover,#pause:hover{color:var(--ice)}
 #device{gap:13px}
 #device.active{color:var(--mint)}
 .line{width:1px;height:23px;background:#ffffff54;margin:0 4px}
-#title{position:absolute;left:100px;top:166px;width:782px;filter:drop-shadow(0 6px 15px #02020ca8);animation:enter .45s ease-out both}
+#title{position:absolute;filter:drop-shadow(0 6px 15px #02020ca8)}
 #logo{display:block;overflow:visible}
-.luminous{filter:drop-shadow(0 0 14px #ff12366b)}
 #content,#choices{position:absolute;left:108px}
 #choices{display:grid;gap:7px;top:452px}
-#choices.home{top:443px}
 @keyframes enter{from{transform:translateX(-20px);opacity:.2}to{transform:translateX(0);opacity:1}}
 .item{height:69px;padding:0 36px 0 31px;justify-content:flex-start;gap:24px;width:407px;position:relative;color:#e7edf9;font:900 24px var(--black);font-style:italic;letter-spacing:2.6px;text-shadow:0 3px 10px #020310;isolation:isolate;animation:enter .22s ease-out backwards}
 .item svg{width:28px;height:28px;color:#bcc8dc;filter:drop-shadow(0 2px 5px #000)}
@@ -122,17 +117,39 @@ p strong{font-weight:700;color:white}
 #threshold{font-size:16px;color:#bdd0e8;line-height:1.4;margin:10px 0 0}
 
 /* Phones (short side <= 560 px): smaller logo, home menu in two columns so the buttons can grow (see fitChoices). */
+@media not all and (max-aspect-ratio:4/5){
 body.phone #title{scale:.66;transform-origin:0 0;top:104px}
 body.phone #choices.home{top:300px;grid-template-columns:repeat(2,auto);column-gap:18px}
+}
 #world{position:absolute;inset:0;width:1600px;height:900px;background:#06111b}
 :root{--pink:#ff6a33;--ice:#5febf5}
 #sky{object-position:58% 50%}
 #shade{background:linear-gradient(90deg,#040c1496,transparent 57%),linear-gradient(0deg,#020710f5,transparent 18%,transparent 86%,#0108147d)}
-#title{width:685px;top:136px;left:94px}
-#edition{display:flex;align-items:center;justify-content:center;gap:20px;font:700 23px Bahnschrift,"Segoe UI";letter-spacing:13px;margin:5px 0 0 12px;color:#eff7f9;text-shadow:1px 2px 14px #000}
-#edition:before,#edition:after{content:"";height:1px;width:94px;background:#e2ebf971}
-.luminous{filter:drop-shadow(0 0 13px #ff411433)}
-#choices.home{top:428px;gap:6px}
+/* Arcade ident and opening credits occupy the title area. Menu targets never move. */
+.brand,#skip{text-transform:uppercase;gap:9px;font:900 20px var(--black);letter-spacing:2px;text-shadow:0 2px 6px #000}
+.brand b,.brand svg,#skip svg{color:var(--pink)}
+.brand span{font:600 17px var(--type);letter-spacing:4px;margin-left:5px}
+#skip{height:100%;font-size:17px;gap:16px}
+#skip:hover{color:var(--ice)}
+#top:has(#skip:not([hidden])) .brand{display:none}
+#title{width:638px;top:112px;left:104px}
+#title h1{margin:0;animation:enter .38s ease-out}
+#logo{width:100%}
+#intro:not([hidden])+h1{opacity:0;animation:none}
+#intro{position:absolute;inset:0 0 auto 0;display:grid;align-content:center;height:83%;gap:21px;text-transform:uppercase;animation:signoff .3s 2.6s ease-in forwards}
+#intro div{display:flex;align-items:center;gap:22px;font:700 29px var(--type);letter-spacing:4px;animation:enter .35s ease-out both}
+#intro svg{height:43px;width:54px;color:var(--ice)}
+#intro div:nth-child(2){animation-delay:.24s}
+#intro div:last-child{animation-delay:.48s;font:italic 900 39px var(--black);letter-spacing:3px}
+#intro div:last-child svg{color:var(--pink)}
+@keyframes signoff{to{opacity:0;transform:translateY(-10px)}}
+#edition{text-align:center;white-space:nowrap;text-transform:uppercase;font:600 19px var(--type);letter-spacing:2.6px;margin:12px 0 0;color:#d8e8ee;text-shadow:1px 2px 8px #000}
+#edition b{color:white;font-weight:900}
+#choices.home{top:431px;gap:6px}
+#choices.home:has(:nth-child(6)),#choices.multi:has(:nth-child(6)){top:420px;gap:4px}
+#choices.home:has(:nth-child(6)) .item,#choices.multi:has(:nth-child(6)) .item{height:60px}
+#choices.home .item.selected:focus-visible{outline:none}
+#stage:has(#choices.home) #notice{top:35px}
 .item{width:438px;font-size:23px}
 .item:before{background:linear-gradient(112deg,#ec4622,#ff7833);box-shadow:0 4px 28px #ff470d3d}
 .item.selected:after{background:#ff7939;box-shadow:13px 0 #ff793977}
@@ -168,6 +185,55 @@ body.phone #choices.home{top:300px;grid-template-columns:repeat(2,auto);column-g
 .member span{color:#9fb3cf;font-size:15px;letter-spacing:2px}
 
 .localnote{color:#ffb547;font-size:.86em}
+
+/* Allow the home menu to use the full phone screen above and below the 16:9 playfield. */
+@media(max-aspect-ratio:4/5){
+ body:has(#choices.home) #sky{object-position:69% 40%;height:68%}
+ body:has(#choices.home) #shade{background:linear-gradient(180deg,#01071080,transparent 18%,#0209122b 35%,#040815 68%),linear-gradient(90deg,#04101b88,transparent 72%)}
+ #stage:has(#choices.home){width:100%;height:100%;transform:none!important;top:0;left:0;display:grid;grid-template-rows:auto 1fr auto auto auto;padding:max(6px,env(safe-area-inset-top)) 6vw max(8px,env(safe-area-inset-bottom))}
+ #stage:has(.home) :is(#top,#bottom,#title,#choices){position:static}
+ #stage:has(.home) #top{height:44px}
+ .home~#bottom{grid-row:5;margin-top:1.7vh;padding-top:1.4vh}
+ .home~#bottom #help{display:none}
+ .home~#bottom #best{justify-content:center;width:100%;gap:3px;font-size:10px;letter-spacing:1px}
+ .home~#bottom #best b{font-size:14px;letter-spacing:1px;margin-left:0}
+ .home~#bottom #best svg{width:16px;height:16px}
+ #stage:has(.home) .brand{gap:4px;font-size:12px;letter-spacing:1px}
+ #stage:has(.home) .brand svg{width:23px}
+ #stage:has(.home) .brand span{font-size:10px;letter-spacing:1.5px;margin:0}
+ #stage:has(.home) #skip{font-size:12px;gap:8px}
+ #stage:has(.home) .right{gap:0}
+ #stage:has(.home) .right button{width:40px;height:44px}
+ #stage:has(.home) .right svg{width:21px}
+ #stage:has(.home) .line{display:none}
+ #stage:has(.home) #device{font-size:0;letter-spacing:0;gap:0}
+ #stage:has(#choices.home) #notice{top:calc(52px + env(safe-area-inset-top));font-size:12px;padding:6px 9px;white-space:nowrap}
+ #stage:has(.home) #title{grid-row:3;position:relative;left:0;top:0;width:min(84vw,48vh);margin-bottom:3vh}
+ #edition{font-size:min(3.2vw,1.76vh);letter-spacing:.06em;margin-top:5px}
+ #intro{gap:1vh;text-shadow:0 2px 5px black}
+ #intro div{font-size:min(3.8vw,2.1vh);letter-spacing:.07em;gap:2vw}
+ #intro div:last-child{font-size:min(5vw,2.75vh);letter-spacing:.05em}
+ #intro svg{height:3.2vh;width:4vh}
+ #choices.home,#choices.home:has(:nth-child(6)){grid-row:4;grid-template-columns:repeat(2,1fr);gap:.45vh 4vw}
+ #choices.home .item,#choices.home:has(:nth-child(6)) .item{width:100%;height:clamp(42px,9vh,80px);padding:0;gap:1.6vw;justify-content:center;font-size:min(3.6vw,18px);letter-spacing:.35px}
+ #choices.home .item:first-child:nth-last-child(odd){grid-column:1/-1}
+ #choices.home .item svg{width:1.2em;height:1.2em}
+ #choices.home .item:before{right:0}
+ #choices.home .item .arrow,#choices.home .item.selected:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #title h1,#choices button,#content{animation:none}
+ #weather{display:none}
+}
+
+/* Reserve the trailing chevron and room for a sixth row when a relay is present. */
+#choices.multi .item,#choices.paused .item,#choices.room .item{width:532px;font-size:22px}
+#choices.pilots,#choices.paused{top:430px;gap:5px}
+#choices.pilots .item,#choices.paused .item{height:68px}
+#content.multi,#content.agent{width:930px}
+#content.multi .localnote,#content.agent .localnote{font-size:21px;line-height:1.35}
+#content.agent{top:130px}
+#choices.agent{top:468px}
 </style>
 </head>
 <body>
@@ -181,39 +247,59 @@ body.phone #choices.home{top:300px;grid-template-columns:repeat(2,auto);column-g
 <canvas id="arena" width="1600" height="900"></canvas>
 <div id="veil"></div>
 <header id="top">
-<div class="brand"><svg width="47" height="31" viewBox="0 0 47 31"><path fill="#ff6435" d="M0 0h10l10 21-5 10zm14 0h10l3 6 3-6h11L26 31z"/></svg>VECTOR <span>ARCADE</span></div>
+<div class="brand" title="Allstaregory → Bearingfield Solutions → Channel 42 Arcade">
+ <svg width="44" height="36" viewBox="0 0 48 40" aria-hidden="true"><g id="channel">
+  <path d="M12 5 3 14v12l9 9m24-30 9 9v12l-9 9" stroke="currentColor" stroke-width="5" fill="none"/>
+  <path d="M17 8v24l18-12z" fill="currentColor"/>
+ </g></svg>
+ Channel <b>42</b> <span>Arcade</span>
+</div>
+<button id="skip" hidden>Skip intro <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path fill="currentColor" d="M1 1v16l10-8zM10 1v16l10-8z"/></svg></button>
 <div class="right"><button id="device" title="Open controls"></button><span class="line"></span><button id="audio" aria-label="Mute sound"></button><button id="full" aria-label="Toggle fullscreen"></button></div>
 </header>
 <section id="title">
-<svg id="logo" viewBox="-2 -4 832 233" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Robotron 2184">
+<div id="intro" hidden>
+ <div><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M24 0 29 15 46 15 32 24 38 40 24 30 10 40 16 24 2 15 19 15Z"/></svg>Allstaregory</div>
+ <div><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M24 0 46 36 24 26 2 36Z"/><path fill="#04131e" d="M24 10V26L14 28Z"/></svg>Bearingfield Solutions</div>
+ <div><svg viewBox="0 0 48 40" aria-hidden="true"><use href="#channel"/></svg>Channel 42 Arcade</div>
+</div>
+<h1 aria-label="Last Signal">
+<svg id="logo" viewBox="0 0 572 218" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
-<linearGradient id="metal" x2="0" y2="1">
-<stop stop-color="#ffffff"/><stop offset=".47" stop-color="#fafbff"/><stop offset=".52" stop-color="#e7ecf4"/><stop offset="1" stop-color="#aabaca"/>
-</linearGradient>
-<linearGradient id="red" x2="0" y2="1"><stop stop-color="#ffb765"/><stop offset=".3" stop-color="#ff7640"/><stop offset="1" stop-color="#f84219"/></linearGradient>
-<path id="R" fill-rule="evenodd" d="M0 100V0H81L96 15V51L82 65H74L99 100H65L42 67H28V100ZM28 22V45H65L69 41V26L65 22Z"/>
-<path id="O" fill-rule="evenodd" d="M0 16L16 0H80L96 16V84L80 100H16L0 84ZM28 28V72L33 77H63L68 72V28L63 23H33Z"/>
-<path id="B" fill-rule="evenodd" d="M0 0H81L95 14V39L85 49L97 61V85L82 100H0ZM28 21V40H64L68 36V25L64 21ZM28 59V79H65L69 75V63L65 59Z"/>
-<path id="T" d="M0 0H92V24H60V100H32V24H0Z"/>
-<path id="N" d="M0 0H32L70 57V0H97V100H66L27 43V100H0Z"/>
-<g id="letters" transform="translate(27 0) skewX(-12) scale(.97 1)">
-<use href="#R"/><use href="#O" x="104"/><use href="#B" x="208"/><use href="#O" x="313"/><use href="#T" x="417"/><use href="#R" x="517"/><use href="#O" x="621"/><use href="#N" x="725"/>
-</g>
-<g id="year" transform="translate(226 115) skewX(-12)" fill-rule="evenodd">
-<path d="M0 17L17 0H91L105 14V48L90 63H35L31 67V78H105V103H0V58L17 41H71L75 37V27L71 23H35L30 28V32H0Z"/>
-<path d="M113 15L136 0H167V103H136V30L113 44Z"/>
-<path d="M177 15L192 0H267L282 15V40L271 51L282 62V88L267 103H192L177 88V62L188 51L177 40ZM207 26V37L211 41H248L252 37V26L248 22H211ZM207 67V77L211 81H248L252 77V67L248 63H211Z"/>
-<path d="M292 58L348 0H390V60H406V83H390V103H360V83H292ZM325 60H360V24Z"/>
-</g>
-<g id="lines"><path d="M10 0H196L193 11H45ZM28 21H191L188 32H63ZM46 42H186L183 53H81Z"/></g>
+ <linearGradient id="metal" x2="0" y2="1">
+  <stop stop-color="#fff"/><stop offset=".48" stop-color="#f8fbff"/><stop offset=".5" stop-color="#e4edf5"/><stop offset="1" stop-color="#a9bfcd"/>
+ </linearGradient>
+ <linearGradient id="flare" x2="0" y2="1">
+  <stop stop-color="#ffbb72"/><stop offset=".44" stop-color="#ff7b3d"/><stop offset="1" stop-color="#ff461b"/>
+ </linearGradient>
+ <path id="letterL" d="M0 0H29V76H77V100H0Z"/>
+ <path id="letterA" fill-rule="evenodd" d="M0 100 37 0H78L115 100H84L78 82H37L31 100ZM45 59H70L58 22Z"/>
+ <path id="letterS" d="M0 17 17 0H77L94 17V32H66V26L62 22H32L28 26V35L32 39H78L94 55V83L77 100H16L0 84V68H28V74L32 78H62L66 74V65L62 61H16L0 45Z"/>
+ <g id="last">
+  <use href="#letterL"/>
+  <use href="#letterA" x="86"/>
+  <use href="#letterS" x="207"/>
+  <path d="M309 0H407V24H373V100H343V24H309Z"/>
+ </g>
+ <g id="signal">
+  <use href="#letterS"/>
+  <path d="M104 0H133V100H104Z"/>
+  <path d="M143 17 160 0H225L242 17V33H213V27L209 23H176L172 27V73L176 77H210L214 73V62H191V42H242V83L225 100H160L143 83Z"/>
+  <path d="M252 0H282L322 56V0H350V100H321L280 44V100H252Z"/>
+  <use href="#letterA" x="356"/>
+  <use href="#letterL" x="480"/>
+ </g>
 </defs>
-<use href="#letters" y="6" fill="#182339" stroke="#020716" stroke-width="3"/>
-<use href="#letters" fill="url(#metal)" stroke="#fff" stroke-width="1"/>
-<g class="luminous">
-<use href="#year" y="5" fill="#472018"/><use href="#year" fill="url(#red)"/>
-<g fill="url(#red)"><use href="#lines" y="139"/><use href="#lines" transform="translate(820 139) scale(-1 1) skewX(13)"/></g>
+<g transform="translate(45 2) skewX(-11) scale(.94 1)">
+ <use href="#last" y="5" fill="#263746"/>
+ <use href="#last" fill="url(#metal)" stroke="#fff" stroke-width="1"/>
+ <path fill="url(#flare)" d="M422 65H458V100H422ZM472 33H508V100H472ZM522 0H558V100H522Z"/>
+ <use href="#signal" y="114" fill="#6e2313"/>
+ <use href="#signal" y="109" fill="url(#flare)"/>
 </g>
-</svg><div id="edition">LAST SIGNAL</div>
+</svg>
+</h1>
+<div id="edition">A pilot in the <b>Overrun 2184</b> universe</div>
 </section>
 <div id="content"></div>
 <aside id="sticks" hidden>
@@ -386,6 +472,7 @@ function reset(){
  nextWave();
 }
 function startPlay(){
+ duoStart();
  actions.dash=actions.nova=false;
  screen('play');sound.unlock();
 }
@@ -431,6 +518,7 @@ function closest(list,p,limit=Infinity,except=[]){
  }return target;
 }
 function energize(v){
+ if(player.ai)return;
  if(player.boost>0||player.charge>=100)return;
  player.charge=Math.min(100,player.charge+v*(1+.2*player.mod.flux));
  if(player.charge>=100){sound.fx('ready');tag(player.x,player.y-46,'OVERDRIVE READY',gold,1.4);rumble(.15,.24,110)}
@@ -441,11 +529,16 @@ function damage(b,n){
  b.hp-=n;b.blink=.083;
  if(b.hp>0)return;
  const big=b.type===4||b.type===5;disabled(b);
- kills++;chain=Math.min(12,chain+1);chainT=2.35;points(b.worth*chain);earn(b.worth/140,b.x,b.y);
- energize(big?32:3.6);
+ const credit=!player.ai&&!b.ai;
+ if(b.ai)duoResetDock();
+ if(credit){
+  kills++;chain=Math.min(12,chain+1);chainT=2.35;points(b.worth*chain);earn(b.worth/140,b.x,b.y);
+  energize(big?32:3.6);
+ }
  sparks(b.x,b.y,b.color,big?85:19,big?640:330);ring(b.x,b.y,b.color,big?205:62,big?.8:.32,big?9:3);
  marks.push({x:b.x,y:b.y,size:big?106:random(33,55),life:Infinity,time:elapsed,seed:b.id});
- tag(b.x,b.y-b.r,'+'+b.worth*chain,big?gold:'#eaf6ff',big?1.4:.65);
+ if(credit)tag(b.x,b.y-b.r,'+'+b.worth*chain,big?gold:'#eaf6ff',big?1.4:.65);
+ else if(b.ai)tag(b.x,b.y-b.r,'WARDEN OFFLINE',pink,1.5);
  shake=Math.max(shake,big?15:2.3);sound.fx('explode');
  if(player.mod.freeze)for(const e of foes)if(distance(e,b)<155)e.stun=1.5;
  if(big){slow=.32;flash=.24;sound.fx('nova');rumble(.9,.7,350);hazards=[]}
@@ -453,12 +546,13 @@ function damage(b,n){
 function hit(){
  const p=player;if(p.inv>0||p.dash>0||p.hp<=0||clearing>=0)return;
  const mine=p===me;
- p.hp--;p.inv=1.3+p.mod.speed*.3;chain=chainT=0;if(mine){hurt=.44;shake=11;slow=.107}
- ring(p.x,p.y,pink,106,.33,6);sparks(p.x,p.y,pink,25);rumble(.88,.85,240);sound.fx('hurt');
+ p.hp--;p.inv=1.3+p.mod.speed*.3;if(!p.ai)chain=chainT=0;if(mine){hurt=.44;shake=11;slow=.107}
+ ring(p.x,p.y,pink,106,.33,6);sparks(p.x,p.y,pink,25);if(!p.ai)rumble(.88,.85,240);sound.fx('hurt');
  hazards=hazards.filter(h=>distance(h,p)>140);
  if(p.hp===0){
   ring(p.x,p.y,gold,180,.75,7);sparks(p.x,p.y,ice,82,490);sound.fx('over');
-  if(squad.length>1&&alive().length){p.downT=10;p.escortDrop=true;radioLine('SQUAD  /  '+p.name.toUpperCase(),'Unit down. Reinforcing at the shuttle in 10 seconds.',pink);}
+  if(p.ai)duoResetDock();
+  if(squad.length>1&&alive().some(m=>!m.ai)){p.downT=10;p.escortDrop=true;radioLine('SQUAD  /  '+p.name.toUpperCase(),'Unit down. Reinforcing at the shuttle in 10 seconds.',pink);}
   else{deathT=1;persist()}
  }
 }
@@ -508,7 +602,7 @@ function hostile(b,a,v=265,c=b.color,r=8){
  hazards.push({x:b.x+Math.cos(a)*b.r,y:b.y+Math.sin(a)*b.r,a,vx:v*Math.cos(a)*difficulty(),vy:v*Math.sin(a)*difficulty(),c,r,life:6});
 }
 function tickPlayer(dt){
- const p=player,m=p.mod,u=p.remote?p.ctrl:control(),act=p.remote?p.act:actions,client=isClient();
+ const p=player,m=p.mod,u=p.ai?duoControl(p,dt):p.remote?p.ctrl:control(),act=p.remote||p.ai?p.act:actions,client=isClient();
  for(const k of ['inv','cd','boost','dash'])p[k]=Math.max(0,p[k]-dt);
  p.kick=Math.max(0,p.kick-dt*11);
  if(client&&(act.nova||act.dash)){net.act.nova||=act.nova&&p.charge>=100;net.act.dash||=act.dash}
@@ -550,7 +644,10 @@ function tickPlayer(dt){
  }else if(u.mouse)p.a=u.a;
  else if(u.mag>.1)p.a+=delta(Math.atan2(u.my,u.mx),p.a)*Math.min(1,dt*13);
  p.fire=Math.max(-dt,p.fire-dt);
- if(u.fire&&p.fire<=0&&clearing<0&&!client)fire(p);
+ if(u.fire&&p.fire<=0&&clearing<0&&!client&&p.ai!=='enemy'){
+  fire(p);
+  if(p.ai)p.fire+=.083;
+ }
  p.firing=u.fire;
  if(!client)orbit(p,dt);
 }
@@ -636,19 +733,50 @@ const owns=gun=>profile.guns.includes(gun);
 
 // Run state: which sector, the stage plan, coins earned this run and this stage.
 let run={sector:0,plan:[],coins:0,stageCoins:0,xp:0,retries:1,startLevel:1};
+// The host sends this plan with each stage. Once deployed, neither local profile
+// changes nor the combat RNG (including a retry) can change the board.
 function planRun(index){
- const s=sectors[index],plan=[];
- // Layouts cycle Main Street, Hudson Park, Transit Center; the last stage is always a carrier stage.
- for(let i=0;i<s.stages;i++)plan.push(i===s.stages-1?2:i%3);
- return plan;
+ const s=sectors[index],dispatch=profile.stats.runs%65536;
+ return Array.from({length:s.stages},(_,i)=>({layout:i===s.stages-1?2:i%3,dispatch}));
 }
+const rescueOrders={
+ contact:'Reach the first group to locate the rest.',
+ shuttle:'Board the first group to call the next one.',
+ relay:'Destroy all relays to open the shelter.',
+ carrier:'Disable the carrier to free its passengers.'
+};
+const crews=['Subway staff','Tower crews','Dig crews','Ferry crews','Neon crews'];
 function stageArea(stage){
- const s=sectors[run.sector],layout=run.plan[stage-1],base=districts[layout];
+ const s=sectors[run.sector],entry=run.plan[stage-1],layout=entry.layout??entry;
+ const base=districts[layout],loop=Math.floor((stage-1)/3);
+ const area={...base,layout:layout+1,seed:base.seed+stage*97+s.tier*1013,
+  name:s.names[layout]+(loop?' '+roman[loop]:''),stage,tier:s.tier};
  const extra=Math.round((stage-1)*3.5+s.tier*8);
- const names=s.names;
- const loop=Math.floor((stage-1)/3);
- return {...base,layout:layout+1,count:base.count+extra,seed:base.seed+stage*97+s.tier*1013,
-  name:names[layout]+(loop?' '+['','II','III','IV'][loop]:''),stage,tier:s.tier};
+ area.count=Math.min([40,56,72][layout],base.count+extra);
+ const dispatch=entry.dispatch||0;
+ if(!dispatch&&!s.tier&&stage===1)return area;
+
+ // Each site cycles between different calls even within a single run.
+ const turn=dispatch+s.tier+stage-1+loop;
+ area.mission=layout===2&&(stage===s.stages||turn%3===2)?'carrier':['contact','shuttle','relay'][turn%3];
+ area.held=Math.floor(area.humans/2);
+ area.brief=rescueOrders[area.mission];
+ area.news=crews[s.tier]+' on standby. '+area.brief;
+ area.seed+=dispatch*7919;
+ // Reserve a different corner for the shuttle, then deal distinct intersections
+ // to locks and residents. Never place anything on the squad's start.
+ const x=area.nx-1,y=area.ny-1;
+ area.exit=[[0,0],[x,y],[x,0],[0,y]][turn%4];
+ const rnd=rng(area.seed),open=[];
+ for(let i=0;i<=x;i++)for(let j=0;j<=y;j++){
+  if((i===1&&j===1)||(i===area.exit[0]&&j===area.exit[1]))continue;
+  open.push([i,j]);
+ }
+ const take=()=>open.splice(Math.floor(rnd()*open.length),1)[0];
+ if(layout===2)area.carrier=take();
+ area.nodes=Array.from({length:area.relays},take);
+ area.signals=Array.from({length:area.humans},take);
+ return area;
 }
 const coinMult=()=>1+sectors[run.sector].tier*.5;
 function earn(n,x,y){
@@ -677,8 +805,9 @@ function finishRun(won){
  saveProfile();
 }
 function beginRun(index){
+ refreshProfile();
  run={sector:index,plan:planRun(index),coins:0,stageCoins:0,xp:0,retries:1,startLevel:levelOf()};
- refreshProfile();profile.stats.runs++;profile.stats.played++;saveProfile();
+ profile.stats.runs++;profile.stats.played++;saveProfile();
  try{window.C42?.event?.('last-signal','run_start',{sector:sectors[index].name})}catch{}
  reset();
 }
@@ -688,12 +817,111 @@ function buy(price,apply){
  profile.coins-=price;apply();saveProfile();sound.fx('ready');return true;
 }
 
+// Only the user's own relay marks the HTML it serves. Static and downloaded
+// editions make no probe. Neither query strings nor saved settings supply URLs.
+const roomRelay=(()=>{
+ const supported=!!document.querySelector('meta[name="last-signal-relay"][content="1"]')&&
+  (location.protocol==='https:'||(location.protocol==='http:'&&location.hostname==='127.0.0.1'))&&typeof WebSocket==='function';
+ let socket=null,ready=false,session=null,serial=0,timer,failure=false;
+ const redraw=()=>{if(mode==='multi')screen('multi')};
+ function disconnect(lost){
+  clearTimeout(timer);
+  const old=socket;
+  socket=null;ready=false;failure=lost;
+  old?.close();
+  if(session)session.error('offline');
+  else redraw();
+ }
+ function toggle(){
+  if(socket){disconnect(false);return}
+  if(!supported||window.C42?.channel||mode!=='multi')return;
+  failure=false;
+  let ws;
+  try{ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/last-signal')}
+  catch{disconnect(true);return}
+  redraw();
+  timer=setTimeout(()=>disconnect(true),5000);
+  ws.onclose=()=>{if(socket===ws)disconnect(true)};
+  ws.onmessage=e=>{
+   if(socket!==ws)return;
+   let frame;
+   try{frame=JSON.parse(e.data)}catch{disconnect(true);return}
+   if(frame?.hello===1){
+    clearTimeout(timer);timer=setTimeout(()=>disconnect(true),16000);
+    if(!ready){ready=true;redraw()}
+    return;
+   }
+   if(!ready){disconnect(true);return}
+   if(!session||frame?.request!==session.request)return;
+   if(frame.error)session.error(frame.error);
+   else if(frame.matched)session.accept();
+   else if(frame.created)session.created();
+   else if(frame.game)session.receive(frame.game);
+  };
+ }
+ function seat({id,name,skin,armor,gun,tune,level}){
+  return {id,name,skin,armor,gun,tune,level};
+ }
+ function open({kind,code,pub,card},callbacks){
+  const request=++serial;
+  const post=frame=>{
+   if(session?.request!==request)return;
+   const ws=socket;
+   if(ws?.readyState!==WebSocket.OPEN||ws.bufferedAmount>524288){
+    // close() releases the session synchronously. A failed leave must
+    // still close its own socket, never a later replacement.
+    if(ws)queueMicrotask(()=>{if(socket===ws)disconnect(true)});
+    return;
+   }
+   ws.send(JSON.stringify({request,...frame}));
+  };
+  session={request,...callbacks,accept(){
+   post({op:'open',kind:'accept',id:net.me,card:seat(card)});
+  }};
+  // Only send a player card after a public match, never during discovery.
+  if(kind==='find')post({op:'open',kind});
+  else if(kind==='host')post({op:'open',kind,code,pub,id:net.me});
+  else post({op:'open',kind,code,id:net.me,card:seat(card)});
+  return {
+   relay:true,
+   send(game){
+    if(game.t==='roster')game={t:'roster',members:game.members.map(seat)};
+    if(game.t==='clear')game={t:'clear',w:wave,coins:game.coins,score:game.score};
+    post({op:'send',game,waiting:mode==='room'});
+   },
+   close(){
+    if(session?.request!==request)return;
+    post({op:'leave'});session=null;
+   }
+  };
+ }
+ addEventListener('pagehide',()=>{if(socket)disconnect(false)});
+ return {supported,toggle,open,get online(){return ready},get connecting(){return !!socket&&!ready},get failed(){return failure}};
+})();
+function linkMenu(add){
+ if(window.C42?.channel)return '<p class="localnote">Rooms use the arcade’s own connection.</p>';
+ const local=typeof BroadcastChannel==='function'?'Tabs of this browser only.':'Local rooms unavailable.';
+ let label=local+' Open a self-hosted relay to play across devices.';
+ if(roomRelay.supported){
+  const connected=roomRelay.online,busy=roomRelay.connecting;
+  add(connected?'Disconnect relay':busy?'Cancel connection':'Connect to relay','pulse',roomRelay.toggle);
+  label=connected?'Relay connected. Friends must open this same game address.':
+   busy?'Connecting to this game’s relay…':
+   roomRelay.failed?'Relay unavailable. '+local:
+   local+' Connect to share rooms on this server.';
+ }
+ return '<p class="localnote" role="status">'+label+'</p>';
+}
+function roomLinkLabel(){
+ return roomRelay.online?'  /  Relay':window.C42?.channel?'  /  Arcade':'  /  This browser';
+}
+
 // Co-op multiplayer: up to three R-17 units on one board.
 // The host runs the whole simulation. Each guest moves its own R-17 locally, sends its position and
 // buttons to the host, and draws the board from the host's snapshots. Rooms are public (listed for
 // "Find room") or private (code only).
-// Transport: BroadcastChannel (tabs of one browser, for testing) until the Channel 42 site provides
-// window.C42.channel(name,onMessage) -> {send,close}, which carries the same messages online.
+// Transport: tabs in this browser, a site-provided C42.channel, or the opt-in
+// same-origin relay in link.js. All three use the game messages below.
 let squad=[],me=null;
 const MAX_SQUAD=3;
 const net={role:'solo',code:'',public:false,me:Math.random().toString(36).slice(2,8),members:[],link:null,lobby:null,
@@ -712,11 +940,45 @@ function channel(name,onmsg){
  return {send:m=>ch.postMessage(m),close:()=>ch.close()};
 }
 const send=m=>{try{net.link?.send({...m,from:net.me})}catch(err){console.error(err)}};
-function roomCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function roomCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>a[b%a.length]).join('')}
 function myCard(){return {id:net.me,name:callsign(),skin:profile.skin,armor:profile.armor,gun:opts.gun,tune:profile.tune,level:levelOf()}}
 
 // ---- Rooms ----
+function useRelay(){return typeof roomRelay!=='undefined'&&roomRelay.online}
+function relayPending(){
+ if(typeof roomRelay==='undefined'||!roomRelay.connecting)return false;
+ notify('Waiting for the relay…');return true;
+}
+function relayRoom(kind,code='',pub=false){
+ closeRoom(true);
+ const host=kind==='host',card=myCard();
+ net.joining=true;
+ screen('finding');
+ $('content').innerHTML=heading('Multiplayer  /  Relay',host?'Opening room':kind==='find'?'Finding a room':'Joining room');
+ const errors={offline:'Relay unavailable. Back to this browser.',empty:'No public rooms right now. Create one!',
+  missing:'Room not found',taken:'Code in use. Please create another room.',full:'That room is full',busy:'That room is already in a run',
+  closed:'The host closed the room',removed:'Removed from the room',timeout:'Room request timed out'};
+ function error(reason){
+  if(!net.joining&&player&&!run.done&&mode!=='room'){finishRun(false);run.done=true}
+  closeRoom(true);screen('multi');notify(errors[reason]||'Could not open room');
+ }
+ const link=net.link=roomRelay.open({kind,code,pub,card:host?undefined:card},{
+  error,
+  created(){
+   Object.assign(net,{role:'host',code,public:pub,joining:false,hostId:net.me,members:[card],heard:performance.now()});
+   screen('room');
+  },
+  receive(m){
+   if(host){hostMessage(m);return}
+   if(net.joining&&m.t==='roster'){net.role='client';net.code=m.code}
+   clientMessage(m);
+  }
+ });
+ setTimeout(()=>{if(net.link===link&&net.joining)error('timeout')},5000);
+}
 function createRoom(pub){
+ if(relayPending())return;
+ if(useRelay())return relayRoom('host',roomCode(),pub);
  closeRoom(true);
  net.role='host';net.code=roomCode();net.public=pub;net.hostId=net.me;net.members=[myCard()];net.heard=performance.now();
  net.link=channel('room-'+net.code,hostMessage);
@@ -725,8 +987,10 @@ function createRoom(pub){
  screen('room');
 }
 function joinRoom(code){
+ if(relayPending())return;
  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(code.length!==5){notify('Room codes have 5 letters or numbers');return}
+ if(useRelay())return relayRoom('join',code);
  closeRoom(true);
  net.role='client';net.code=code;net.members=[];net.hostId='';net.heard=performance.now();net.joining=true;
  net.link=channel('room-'+code,clientMessage);
@@ -736,6 +1000,8 @@ function joinRoom(code){
  setTimeout(()=>{if(net.code===code&&net.joining){notify('No room with code '+code);closeRoom(true);screen('multi')}},3000);
 }
 function findRoom(){
+ if(relayPending())return;
+ if(useRelay())return relayRoom('find');
  closeRoom(true);
  const seen=new Map(),lobby=channel('lobby',m=>{if(m.t==='room'&&m.count<m.max)seen.set(m.code,m)});
  if(!lobby){notify('This browser cannot find rooms');return}
@@ -748,10 +1014,10 @@ function findRoom(){
   joinRoom(open[Math.floor(Math.random()*open.length)].code);
  },2600);
 }
-function cancelFind(){if(net.searching){net.searching.close();net.searching=null}screen('multi')}
+function cancelFind(){closeRoom(true);screen('multi')}
 function closeRoom(quiet=false){
  if(net.searching){net.searching.close();net.searching=null}
- if(net.link){send({t:net.role==='host'?'closed':'leave'});net.link.close()}
+ if(net.link){if(!net.link.relay)send({t:net.role==='host'?'closed':'leave'});net.link.close()}
  net.lobby?.close();
  Object.assign(net,{role:'solo',code:'',public:false,members:[],link:null,lobby:null,hostId:'',joining:false});
  net.picks=new Set();
@@ -966,7 +1232,7 @@ setInterval(()=>{
  if(isClient()&&mode!=='play'&&performance.now()-net.heard>8000){closeRoom(true);notify('Lost connection to the host');screen('multi')}
  if(isHost()&&mode!=='play'){const now=performance.now();for(const x of net.members)if(x.id!==net.me&&now-(x.heard||now)>8000)dropMember(x.id,'lost connection')}
 },1000);
-addEventListener('pagehide',()=>{if(net.link)closeRoom(true)});
+addEventListener('pagehide',()=>{if(net.link||net.searching)closeRoom(true)});
 
 const districts=[
  {name:'Main Street',nx:3,ny:3,count:16,humans:4,relays:1,brief:'Bring the last residents to the shuttle.',
@@ -996,7 +1262,7 @@ function block(x,y,w,h,kind){
  const rect={x,y,w,h,x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,kind};
  blocks.push(rect);return rect;
 }
-const signs=['PHARMACY','METRO  07','24 H  DELI','NEW ROCHELLE','CLINIC','HOTEL','CIVIC NET','MAIN ST','MARKET','EVAC  GATE','POWER','NORTH BANK','PARKING','DEPOT','HARBOR','COFFEE'];
+const signs=['PHARMACY','METRO  07','24 H  DELI','THE STRIP','CLINIC','HOTEL','CIVIC NET','MAIN ST','MARKET','EVAC  GATE','POWER','NORTH BANK','PARKING','DEPOT','HARBOR','COFFEE'];
 const lamps=['#ff6233','#37c7ff','#ffba60','#7affda','#ff3a35','#52a9ff'];
 function generateTown(){
  right=roadX(area.nx-1)+edge;bottom=roadY(area.ny-1)+edge;
@@ -1090,7 +1356,33 @@ function buildNav(){
  for(let i=0;i<n;i++){let p=cellPos(i);nav[i]=inside(p.x,p.y,31)?0:1}
  flowTime=0;
 }
+// Check on the navigation cadence (every 0.21s). The host owns the queue.
+// Guests learn of the release via the normal people and radio snapshots.
+function releaseSignals(){
+ if(!queue.length)return;
+ if(area.mission==='contact'&&people.length)return;
+ if(area.mission==='shuttle'&&waveSaves<totalPeople-area.held)return;
+ if(area.mission==='relay'&&foes.some(b=>b.type===4&&b.hp>0))return;
+ if(area.mission==='carrier'&&boss?.hp>0)return;
+ for(const s of queue){people.push(s);ring(s.x,s.y,mint,130,.8)}
+ queue=[];
+ // Call in only distant idle machines from this board. Attacks still wind up
+ // normally, and the player has time to react before the intercept.
+ const team=alive();
+ let count=0;
+ for(const b of foes){
+  if(b.type>=4||b.friend||b.hp<=0||b.stun>0||b.alert||b.rush||b.attack)continue;
+  if(team.some(m=>distance(m,b)<680))continue;
+  b.alert=9;b.timer=Math.max(b.timer,difficulty()*1.5);
+  if(++count>=2+area.tier+Math.floor(wave/3))break;
+ }
+ const line=area.held+' new signals.'+(count?' Patrols closing in.':' Move to pickup.');
+ radioLine('DISPATCH  /  '+area.name.toUpperCase(),line,mint,3.5);
+ tag(me.x,me.y-62,line.toUpperCase(),mint,2);
+ sound.fx('chime');
+}
 function route(){
+ releaseSignals();
  flow.fill(30000);
  const q=[];for(const m of squad.length?squad:[player])if(m.hp>0){const c=cell(m);if(flow[c]){flow[c]=0;q.push(c)}}
  if(!q.length){q.push(cell(player));flow[q[0]]=0}
@@ -1116,13 +1408,13 @@ function radioLine(who,words,c=ice,d=4){
  if(radio.length>3)radio.splice(1,1);
  radio.push({who,words,c,d,t:0});
 }
-function unit(type,x,y){
+function unit(type,x,y,rnd=Math.random){
  const a=botData[type],hp=Math.round(a.hp*difficulty()*(type>=4?1:1+(wave-1)*.12));
- const o={...a,type,hp,max:hp,x,y,home:{x,y},a:random(0,TAU),warp:0,walk:0,blink:0,stun:0,alert:0,focus:0,
-  id:++serial,timer:random(.65,1.7),attack:0,locked:0,rush:0,seq:0,speed:a.speed*difficulty()*random(.93,1.07)};
+ const o={...a,type,hp,max:hp,x,y,home:{x,y},a:rnd()*TAU,warp:0,walk:0,blink:0,stun:0,alert:0,focus:0,
+  id:++serial,timer:.65+rnd()*1.05,attack:0,locked:0,rush:0,seq:0,speed:a.speed*difficulty()*(.93+rnd()*.14)};
  confine(o);foes.push(o);if(type===5)boss=o;return o;
 }
-function nextWave(){
+function nextWave(restoring=false){
  wave++;area=stageArea(wave);run.stageCoins=0;waveTime=waveSaves=serial=0;clearing=-1;boss=null;
  foes=[];people=[];shots=[];hazards=[];particles=[];rings=[];marks=[];beams=[];tags=[];queue=[];
  allies=[];radio=[];trail=[];escort=[];visited=[];ending=false;totalPeople=area.humans;
@@ -1130,47 +1422,350 @@ function nextWave(){
  squad.forEach((m,i)=>{
   const at=junction(1,1);at.x+=[0,-46,46][i]||0;
   Object.assign(m,{...at,r:19,vx:0,vy:0,dash:0,cd:0,inv:1.45,fire:0,kick:0,boost:0,walk:0,a:-PI/2,trail:[{...at}],downT:0});
-  if(m.hp<=0)m.hp=Math.ceil(m.max/2);else if(wave>1)m.hp=Math.min(m.max,m.hp+1);
+  if(!restoring&&wave>1)m.hp=m.hp<=0?Math.ceil(m.max/2):Math.min(m.max,m.hp+1);
  });
- checkpoint=JSON.stringify({player:p,wave,score,kills,saves,elapsed,runXp:run.xp});
+ // Save the combat resources of each seat after the stage repair. Preserve
+ // live player objects so disconnected guests stay gone on a retry.
+ const resources=squad.map(({id,hp,charge,volley,gun,orbFire})=>({id,hp,charge,volley,gun,orbFire}));
+ checkpoint={resources,wave,score,kills,saves,elapsed,runXp:run.xp};
  generateTown();
+ // The map shows only live signals. Reserve every resident's location before
+ // assigning patrols, including the group waiting for the all-clear.
  for(let i=0;i<totalPeople;i++){
-  const [a,b]=area.signals[i],s=junction(a,b);
+  const s=junction(...area.signals[i]);
   s.x+=i%2?-110:105;s.y+=i%3?-85:112;
-  if(!i){s.x=p.x-364;s.y=p.y+54}
+  if(!i&&!area.mission){s.x=p.x-364;s.y=p.y+54}
   Object.assign(s,{r:14,index:i,walk:0,a:angle(s,p),name:residents[((wave-1)*4+i)%residents.length]});
   confine(s);people.push(s);
  }
- for(const [x,y] of area.nodes)unit(4,roadX(x),roadY(y));
- if(area.layout===3)unit(5,roadX(2),roadY(3));
- const rnd=rng((area.seed+Math.random()*98732)|0);
- const first=[[-523,-70,0],[454,85,1],[76,-380,2],[-60,427,0]];
- for(const [x,y,type] of first)unit(type,p.x+x,p.y+y);
+ const rnd=rng(area.seed^0x17ace);
+ for(const [x,y] of area.nodes)unit(4,roadX(x),roadY(y),rnd);
+ if(area.carrier)unit(5,roadX(area.carrier[0]),roadY(area.carrier[1]),rnd);
+ const first=area.mission?[[-510,-35,0],[475,38,1],[31,-415,2],[-32,455,0]]:[[-523,-70,0],[454,85,1],[76,-380,2],[-60,427,0]];
+ for(const [x,y,type] of first)unit(type,p.x+x,p.y+y,rnd);
+ // District patrols lean toward pursuit, crossfire, tow charges, porters
+ // or mixed pairs. Keep the opening four familiar on every board.
+ const patrols=[[0,1,0,2,3,0],[2,1,0,2,1,3],[3,0,1,3,0,2],[1,0,1,2,3,1],[2,0,3,2,3,0]];
  for(let i=foes.length;i<area.count;i++){
-  let type=i%6===0?3:[0,1,0,2,1][i%5],o;
+  const type=patrols[area.tier][i%6];
   for(let trial=0;trial<500;trial++){
-   o={x:rnd()*(right-172)+86,y:rnd()*(bottom-172)+86};
-   if(!inside(o.x,o.y,68)&&distance(o,p)>740&&foes.every(b=>distance(o,b)>148)&&people.every(s=>distance(o,s)>112))break;
+   const o={x:rnd()*(right-172)+86,y:rnd()*(bottom-172)+86};
+   if(inside(o.x,o.y,68)||distance(o,p)<740||distance(o,shuttle)<175)continue;
+   if(foes.some(b=>distance(o,b)<148)||people.some(s=>distance(o,s)<145))continue;
+   unit(type,o.x,o.y,rnd);break;
   }
-  confine(unit(type,o.x,o.y));
  }
+ if(area.held)queue=people.splice(-area.held);
  trail=me.trail;route();region=0;
  cam.x=p.x;cam.y=p.y;cam.z=1;cam.shx=cam.shy=0;
  prepareCity();
  radioLine('DISPATCH  /  '+area.name.toUpperCase(),area.news,ice,5);
- if(area.layout===1)radioLine('MERIDIAN  /  MUNICIPAL AI','R-17, cancel rescue. Those addresses are classified as vacant.',pink,4.8);
- if(area.layout===2)radioLine('MERIDIAN  /  MUNICIPAL AI','Pumps have been reassigned to protect server cooling.',pink,4.1);
- if(area.layout===3)radioLine('MERIDIAN  /  MUNICIPAL AI','You are carrying more passengers than the manifest permits.',pink,4.1);
+ if(area.mission)radioLine('MERIDIAN  /  MUNICIPAL AI','Any further distress calls will be traced. Patrols on standby.',pink,3.5);
+ else radioLine('MERIDIAN  /  MUNICIPAL AI','R-17, cancel rescue. Those addresses are classified as vacant.',pink,4.8);
  hostStage();
  startPlay();sound.fx('chime');
 }
 function retry(){
- const s=JSON.parse(checkpoint);
- if(squad.length>1){({wave,score,kills,saves,elapsed}=s);run.xp=s.runXp||0;wave--;for(const m of squad)m.hp=Math.max(1,m.max-1);chain=chainT=deathT=slow=shake=hurt=flash=0;nextWave();return}
- ({player,wave,score,kills,saves,elapsed}=s);me=player;squad=[player];run.xp=s.runXp||0;wave--;if(wave)player.hp-=1;
- chain=chainT=deathT=slow=shake=hurt=flash=0;nextWave();
+ ({wave,score,kills,saves,elapsed}=checkpoint);run.xp=checkpoint.runXp;
+ for(const m of squad){
+  Object.assign(m,checkpoint.resources.find(q=>q.id===m.id));
+  m.escortDrop=false;m.act.dash=m.act.nova=false;
+ }
+ chain=chainT=deathT=slow=shake=hurt=flash=0;
+ wave--;nextWave(true);
 }
 
+// One local seat per run. Human controls, room membership and career payouts stay separate.
+const duoRoles=[
+ {id:'ally',title:'Ally',name:'Beacon',icon:'shield',skin:'hazard',color:mint,
+  brief:'Beacon covers your flank, shoots at nearby threats and brings extra passengers to the shuttle.'},
+ {id:'rival',title:'Rival',name:'Vega',icon:'trophy',skin:'night',color:violet,
+  brief:'Race Vega to the green signals. Each passenger delivered counts as one point. Most points wins the run.'},
+ {id:'enemy',title:'Enemy',name:'Warden',icon:'aim',color:pink,
+  brief:'Warden hunts you through the streets. Dodge the red burst or break line of sight, then fire back.'}
+];
+let duoPilot=null,duoRole='solo',duoTown=null,duoRace={you:0,bot:0},duoCheckpoint;
+function duoResetDock(){if(typeof dock!=='undefined')dock.reset()}
+function duoSelect(role){
+ if(role!=='solo'&&(!['pilots','agent'].includes(mode)||net.role!=='solo'||!duoRoles.some(r=>r.id===role)))return;
+ if(duoPilot){
+  squad=squad.filter(p=>p!==duoPilot);
+  foes=foes.filter(p=>p!==duoPilot);
+  duoResetDock();
+ }
+ duoRole=role;duoPilot=duoTown=null;duoRace={you:0,bot:0};
+}
+function duoStart(){
+ if(net.role!=='solo'){if(duoPilot)duoSelect('solo');return}
+ if(duoRole==='solo'||duoTown===nav)return;
+ duoTown=nav;duoCheckpoint={...duoRace};
+ const role=duoRoles.find(r=>r.id===duoRole),enemy=duoRole==='enemy';
+ const p=makePlayer({id:'ai',name:role.title+' / '+role.name,skin:role.skin});
+ Object.assign(p,{x:me.x+(enemy?331:-74),y:me.y+(enemy?-55:48),r:19,ai:role.id,inv:1.45,think:0});
+ if(enemy){
+  // A hostile R-17 uses the city's armored walker and ordinary projectile, stun and damage paths.
+  const hp=Math.round((120+8*wave)*difficulty());
+  Object.assign(p,{id:++serial,type:1,hp,max:hp,color:pink,blink:0,stun:0,attack:0,timer:1.1,alert:1});
+  foes.push(p);
+ }else{
+  squad=squad.filter(m=>m!==duoPilot);
+  squad.push(p);
+ }
+ confine(p);duoPilot=p;duoResetDock();
+}
+function duoRetry(){
+ if(duoPilot){
+  // Use the human's solo checkpoint, including the exact upgrade selection.
+  squad=squad.filter(m=>m!==duoPilot);duoRace={...duoCheckpoint};
+ }
+ retry();
+}
+function duoResult(final){
+ const {you,bot}=duoRace;
+ return (final?(you===bot?'Draw':you>bot?'You win':'Vega wins'):'Rescue race')+'  /  You '+you+'  •  Rival '+bot;
+}
+
+// Follow the public street map. Cache our own route, leaving the machines' flow field intact.
+function duoWaypoint(p,goal){
+ if(clear(p,goal,p.r))return goal;
+ const dest=cell(goal),start=cell(p);
+ if(!p.path||p.dest!==dest){
+  const next=new Int32Array(nav.length).fill(-1),queue=[dest];
+  next[dest]=dest;
+  for(let i=0;i<queue.length;i++){
+   const k=queue[i];
+   for(const j of [k-1,k+1,k-nCols,k+nCols]){
+    if(!nav[j]||next[j]!==-1)continue;
+    next[j]=k;queue.push(j);
+   }
+  }
+  p.dest=dest;p.path=next;
+ }
+ // Edge cells can be walkable for an R-17 but outside the wider machine clearance.
+ let at=start;
+ if(p.path[at]<0){
+  let best=Infinity;
+  for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++){
+   const j=start+x+y*nCols;
+   if(!nav[j]||p.path[j]<0)continue;
+   const q=cellPos(j),d=distance(p,q)+.2*distance(q,goal);
+   if(d<best&&clear(p,q,p.r-1)){at=j;best=d}
+  }
+ }
+ let waypoint=at===start?goal:cellPos(at);
+ for(let i=0;i<12&&at!==dest;i++){
+  at=p.path[at];if(at<0)break;
+  const q=cellPos(at);if(!clear(p,q,p.r-1))break;
+  waypoint=q;
+ }
+ return waypoint;
+}
+function duoRescueGoal(p){
+ const rival=p.ai==='rival',carrying=escort.some(s=>s.leader===p);
+ const nearest=people.slice().sort((a,b)=>distance(a,p)-distance(b,p))[0];
+ if(carrying){
+  // Pick up a second passenger only if they're close. Never outrun an escort forever.
+  if(nearest&&distance(p,nearest)<275)return nearest;
+  return shuttle;
+ }
+ if(rival&&nearest)return nearest;
+ // Leave the player's first pickup free. Cover the human as they approach a signal.
+ if(!rival&&nearest&&distance(p,me)<530&&distance(p,nearest)<445&&
+   (escort.some(s=>s.leader===me)||distance(me,nearest)>distance(p,nearest)+185||
+    (waveTime>5&&distance(me,nearest)>245)))return nearest;
+ if(rival){
+  const lock=foes.find(b=>b.type===4&&b.hp>0);
+  if(lock&&distance(p,lock)>395)return lock;
+  if(lock)return p;
+ }
+ if(distance(p,me)>155)return me;
+ if(distance(p,me)<108)return {x:me.x-110,y:me.y+74};
+ return p;
+}
+function duoThink(p){
+ const enemy=p.ai==='enemy';
+ const target=enemy?(distance(p,me)<760&&clear(p,me)?me:null):closest(foes,p,760);
+ let goal;
+ if(enemy){
+  if(target)p.lastSeen={x:target.x,y:target.y};
+  if(p.lastSeen&&distance(p,p.lastSeen)<44)p.lastSeen=null;
+  goal=p.lastSeen||shuttle;
+ }else goal=duoRescueGoal(p);
+ let direction=angle(p,duoWaypoint(p,goal)),speed=goal===p?0:enemy ? .82 : p.ai==='rival' ? .91 : .97;
+ const aim=target?angle(p,target):p.a;
+ if(enemy&&target&&distance(p,target)<425){
+  // Strafe on alternating sides. Commit to the aim line before a burst so it can be dodged.
+  const side=Math.floor(waveTime/2)%2?1:-1;
+  direction=aim+side*(distance(p,target)<225?2.35:PI/2);speed=.54;
+ }else if(target&&distance(p,target)<126){
+  direction=aim+PI;speed=1;
+ }
+ if(!enemy){
+  // Sidestep only visible projectiles inbound within the next half second.
+  for(const h of hazards){
+   const d=distance(h,p);
+   if(d>210||!clear(p,h))continue;
+   const off=delta(angle(h,p),h.a);
+   if(Math.cos(off)>0&&Math.abs(Math.sin(off)*d)<36){
+    direction=h.a+(off<0?-1:1)*PI/2;speed=1;break;
+   }
+  }
+ }
+ return {mx:Math.cos(direction)*speed,my:Math.sin(direction)*speed,mag:speed,a:aim,fire:!!target};
+}
+function duoControl(p,dt){
+ const external=typeof dock!=='undefined'?dock.control(p,duoRole):null;
+ if(external)p.think=0;
+ else if((p.think-=dt)<=0){p.think=.1;p.ctrl=duoThink(p)}
+ // Plant the walker's feet while its visible aim line is locked.
+ if(p.attack>0)return {mx:0,my:0,mag:0,fire:false,a:p.locked};
+ return external||p.ctrl;
+}
+function duoEnemy(p,dt){
+ p.blink=Math.max(0,p.blink-dt);
+ if(p.stun>0){p.stun-=dt;p.attack=0;return}
+ const x=p.x,y=p.y;
+ as(p,()=>tickPlayer(dt));
+ p.walk+=Math.hypot(p.x-x,p.y-y)*.066;
+ p.timer-=dt;
+ if(p.attack>0){
+  p.attack-=dt;p.a=p.locked;
+  if(p.attack<=0){
+   for(const offset of [-.14,0,.14])hostile(p,p.locked+offset,382,pink,8);
+   p.timer=1.48;sound.fx('enemy');
+  }
+ }else if(p.firing&&p.timer<=0){
+  p.attack=.52;p.locked=p.a;sound.fx('warn');
+ }
+ if(distance(p,me)<p.r+me.r-3)hit();
+}
+
+// Channel 42 agent protocol v1. A game supplies seat ownership and a JSON projection.
+// The frame loop only polls a short-lived input. Null delegates to the native AI.
+function createC42Dock({game,canConnect,ownsSeat,observe}){
+ const endpoint='http://127.0.0.1:42428/v1/act';
+ const interval=125, lifetime=300, retry=1500, maxBytes=512;
+ let enabled=false,status='off',seq=0,next=0,pending=null,current=null,session=null;
+
+ function report(value){
+  if(status===value)return;
+  status=value;
+  api.onchange?.(status);
+ }
+ function cancel(){
+  if(!pending)return;
+  const req=pending;
+  pending=null;
+  clearTimeout(req.timer);
+  req.controller.abort();
+ }
+ function reset(){
+  cancel();
+  current=null;
+  // Keep model advice scoped to this seat lifetime, including across same-role retries.
+  session=enabled?Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''):null;
+  next=0;
+  report(enabled?'waiting':'off');
+ }
+ function revoke(){
+  enabled=false;
+  reset();
+ }
+ function connect(consent){
+  if(consent!==true||!['http:','https:'].includes(location.protocol)||!canConnect()||
+     typeof window.crypto?.getRandomValues!=='function'||typeof fetch!=='function'||typeof AbortController!=='function')return false;
+  enabled=true;
+  reset();
+  return true;
+ }
+ // Reject oversized streams even without a Content-Length header.
+ async function readAction(response,req){
+  if(response.status!==200||!response.body||Number(response.headers.get('content-length'))>maxBytes)
+   throw Error('No action');
+  const reader=response.body.getReader(),bytes=new Uint8Array(maxBytes);
+  let count=0;
+  for(;;){
+   const {value,done}=await reader.read();
+   if(done)break;
+   if(count+value.byteLength>maxBytes){reader.cancel().catch(()=>{});throw Error('Large action')}
+   bytes.set(value,count);
+   count+=value.byteLength;
+  }
+  const a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,count)));
+  if(!a||Object.keys(a).length!==8||a.v!==1||a.game!==game||a.seat!=='ai'||a.seq!==req.seq||
+     !Number.isFinite(a.mx)||!Number.isFinite(a.my)||Math.hypot(a.mx,a.my)>1.000001||
+     !Number.isFinite(a.a)||Math.abs(a.a)>Math.PI||typeof a.fire!=='boolean')throw Error('Invalid action');
+  const magnitude=Math.hypot(a.mx,a.my),scale=Math.max(1,magnitude);
+  return {mx:a.mx/scale,my:a.my/scale,mag:Math.min(1,magnitude),a:a.a,fire:a.fire,assist:false,mouse:false};
+ }
+ function fail(req){
+  if(req!==pending)return;
+  cancel();
+  current=null;
+  next=performance.now()+retry;
+  report('fallback');
+ }
+ async function poll(req){
+  try{
+   const response=await fetch(endpoint,{
+    method:'POST',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'origin',
+    headers:{'Content-Type':'application/json','X-C42-Session':session},signal:req.controller.signal,
+    body:JSON.stringify({v:1,game,seat:'ai',seq:req.seq,role:req.role,view:observe(req.pilot,req.role)})
+   });
+   if(req!==pending)return;
+   // The adapter may defer a frame to the built-in pathfinder.
+   const input=response.status===204?null:await readAction(response,req);
+   if(req!==pending)return;
+   if(performance.now()>=req.until||!ownsSeat(req.pilot,req.role))return fail(req);
+   clearTimeout(req.timer);
+   pending=null;
+   current=input?{input,pilot:req.pilot,role:req.role,until:req.until}:null;
+   report(input?'linked':'fallback');
+  }catch{fail(req)}
+ }
+ function control(pilot,role){
+  if(!enabled)return null;
+  if(!ownsSeat(pilot,role))return null;
+  if((pending&&(pending.pilot!==pilot||pending.role!==role))||
+     (current&&(current.pilot!==pilot||current.role!==role)))reset();
+  const now=performance.now();
+  if(current&&now>=current.until){current=null;report('fallback')}
+  if(pending&&now>=pending.until)fail(pending);
+  if(!pending&&now>=next){
+   next=now+interval;
+   const req={seq:++seq,pilot,role,until:now+lifetime,controller:new AbortController()};
+   pending=req;
+   req.timer=setTimeout(()=>fail(req),lifetime);
+   poll(req);
+  }
+  return current?.input||null;
+ }
+ const api={connect,revoke,control,reset,onchange:null,get enabled(){return enabled},get status(){return status}};
+ return api;
+}
+
+// Last Signal only. No snapshots, IDs, names, controls, inventory or profile in the projection.
+const dock=window.C42Dock=createC42Dock({
+ game:'last-signal',
+ canConnect:()=>net.role==='solo'&&['ally','rival','enemy'].includes(duoRole),
+ ownsSeat:(p,role)=>mode==='play'&&net.role==='solo'&&p&&p!==me&&p===duoPilot&&p.hp>0&&
+  p.ai===role&&role===duoRole&&['ally','rival','enemy'].includes(role),
+ observe(p,role){
+  const visible=q=>q&&distance(p,q)<=760&&clear(p,q);
+  const offset=q=>[Math.round(q.x-p.x),Math.round(q.y-p.y)];
+  const nearest=list=>list.filter(visible).sort((a,b)=>distance(p,a)-distance(p,b)).slice(0,6).map(offset);
+  const hostile=role==='enemy';
+  return {
+   hp:Math.ceil(p.hp),
+   carrying:hostile?0:escort.filter(s=>s.leader===p).length,
+   pilot:me.hp>0&&visible(me)?offset(me):null,
+   civilians:hostile?[]:nearest(people),
+   threats:hostile?[]:nearest(foes.filter(q=>q!==p&&q.hp>0&&!q.friend&&!q.warp)),
+   shuttle:!hostile&&visible(shuttle)?offset(shuttle):null
+  };
+ }
+});
+addEventListener('pagehide',dock.revoke);
 
 function disabled(b){
  const p=player;
@@ -1178,6 +1773,7 @@ function disabled(b){
   for(const q of foes)if(distance(q,b)<950){q.stun=4;q.alert=0;q.attack=q.rush=0}
   const dog=foes.filter(q=>q.type===0&&q.hp>0).sort((a,c)=>distance(a,b)-distance(c,b))[0];
   if(dog){
+   if(player.ai)dog.pilot=player;
    dog.friend=true;dog.stun=0;dog.color=mint;dog.alert=0;dog.rush=dog.attack=0;dog.timer=.1;
    allies.push(dog);
   }
@@ -1189,6 +1785,7 @@ function disabled(b){
 }
 function tickEnemy(b,dt){
  if(b.hp<=0||b.friend)return;
+ if(b.ai)return duoEnemy(b,dt);
  const p=player;
  b.blink=Math.max(0,b.blink-dt);
  if(b.stun>0){b.stun-=dt;return}
@@ -1256,7 +1853,7 @@ function patrolAlly(b,i,dt){
  b.timer-=dt;
  const lead=nearestUnit(b);let q=closest(foes,b,620),d=distance(lead,b);
  if(q&&b.timer<=0){
-  b.timer=.46;shoot(b.x,b.y,angle(b,q),900,16,mint,4);
+  b.timer=.46;as(b.pilot||me,()=>shoot(b.x,b.y,angle(b,q),900,16,mint,4));
  }
  if((b.think=(b.think||0)-dt)<=0){b.think=.1;b.dir=pursuit(b)}
  const a=b.dir??angle(b,lead),v=d>86+i*37?Math.min(407,d*2.7):0;
@@ -1291,7 +1888,16 @@ function rescue(dt){
  // Each R-17 leads the people it reached; any unit at the shuttle unloads its own group.
  for(const p of squad){
   if(p.hp<=0){
-   if(p.escortDrop){p.escortDrop=false;const to=alive()[0];if(to)for(const s of escort)if(s.leader===p)s.leader=to}
+   if(p.escortDrop){
+    p.escortDrop=false;
+    if(p.ai){
+     // Never credit a human at the shuttle for a pilot lost on another street.
+     for(const s of escort)if(s.leader===p){s.leader=null;people.push(s)}
+     escort=escort.filter(s=>s.leader);
+    }else{
+     const to=alive()[0];if(to)for(const s of escort)if(s.leader===p)s.leader=to;
+    }
+   }
    continue;
   }
   if(!p.trail.length||distance(p,p.trail[0])>=8){p.trail.unshift({x:p.x,y:p.y});if(p.trail.length>65)p.trail.pop()}
@@ -1320,12 +1926,15 @@ function rescue(dt){
  for(const p of alive()){
   const dock=distance(p,shuttle)<112,group=escort.filter(s=>s.leader===p);
   if(dock&&group.length){
-   const n=group.length;waveSaves+=n;saves+=n;points(750*n+250*n*(n-1));escort=escort.filter(s=>s.leader!==p);earn(6*n);
-   tag(shuttle.x,shuttle.y-70,n+'  SAFE  /  +'+(750*n+250*n*(n-1)),mint,1.4);
+   const n=group.length,value=750*n+250*n*(n-1);
+   waveSaves+=n;escort=escort.filter(s=>s.leader!==p);
+   if(duoRole==='rival')duoRace[p.ai?'bot':'you']+=n;
+   if(!p.ai){saves+=n;points(value);earn(6*n)}
+   tag(shuttle.x,shuttle.y-70,n+'  SAFE  /  '+(p.ai?p.name.toUpperCase():'+'+value),mint,1.4);
    ring(shuttle.x,shuttle.y,mint,152,.65);p.hp=Math.min(p.max,p.hp+1);sound.fx('clear');as(p,()=>energize(n*11));
    if(waveSaves===totalPeople)radioLine('SHUTTLE  /  '+area.name.toUpperCase(),locks()?'Everyone is aboard. Break the remaining locks to depart.':'Everyone is aboard. Closing doors.',mint);
   }
-  if(dock&&waveSaves===totalPeople&&!locks()&&clearing<0){
+  if(!p.ai&&dock&&waveSaves===totalPeople&&!locks()&&clearing<0){
    clearing=1.75;hazards=[];shots=[];points(wave*1500+(foes.length?0:3000));
    const bonus=bankStage();tag(p.x,p.y-90,'STAGE CLEAR  +'+bonus+' ◎',gold,1.6);sound.fx('clear');persist();
   }
@@ -1371,7 +1980,7 @@ function step(dt){
  }
  cameraFollow(dt);surveillance(dt);
  if((flowTime-=dt)<=0)route();
- const gone=()=>!alive().length;
+ const gone=()=>deathT>0||!alive().length;
  for(let i=0;i<foes.length;i++){
   const b=foes[i];as(nearestUnit(b),()=>tickEnemy(b,dt));if(gone())return;
   if(b.hp<=0||b.friend)continue;
@@ -2107,6 +2716,29 @@ function weather(){
  rain.globalAlpha=1;
 }
 
+// Keep the seat status visible even when the second pilot is across the district.
+function drawDuo(){
+ const p=duoPilot;
+ if(!p||mapHeld)return;
+ const role=duoRoles.find(r=>r.id===duoRole),c=role.color;
+ panel(34,200,376,42);box(34,200,4,42,c);
+ label(role.title.toUpperCase()+'  /  '+role.name.toUpperCase(),54,221,16,c,'left',false,1);
+ const readout=p.hp<=0?(p.downT>0?'DOWN  '+Math.ceil(p.downT)+'s':'OFFLINE'):
+  duoRole==='rival'?'YOU  '+duoRace.you+'   •   AI  '+duoRace.bot:
+  duoRole==='enemy'?Math.ceil(p.hp/p.max*100)+'%  HULL':'ARMOR  '+p.hp+' / '+p.max;
+ label(readout,390,221,16,'#f5fbff','right');
+ // The adapter can defer individual frames. A stable HUD row avoids a stream of popups.
+ if(dock.enabled&&p.hp>0){
+  const linked=dock.status==='linked';
+  panel(34,244,376,32);
+  label(linked?'AGENT LINKED':dock.status==='waiting'?'CONNECTING  /  BUILT-IN PILOT':'BUILT-IN PILOT  /  STANDBY',54,260,15,linked?mint:gold,'left',false,1);
+ }
+ if(duoRole==='enemy'&&p.hp>0&&visible(p)){
+  const at=project(p.x,p.y,112);groundRing(p.x,p.y,34,c,2.8);
+  tagLabel('WARDEN',at.x,at.y-12,c,14);
+ }
+}
+
 function fallback(){
  const W=world.getContext('2d');if(!W)return;
  W.setTransform(world.width/1600,0,0,world.height/900,0,0);
@@ -2283,6 +2915,14 @@ function identifiers(){
 function panel(x,y,w,h,alpha='#06121ce0'){
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-11);ctx.lineTo(x+w-11,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.fillStyle=alpha;ctx.fill();
 }
+// Snapshot counts work for hosts and guests, including separate escorts.
+const signalOrders={
+ contact:'REACH THE FIRST GROUP',shuttle:'ESCORT GROUP 1 TO THE SHUTTLE',
+ relay:'DESTROY ALL RELAYS',carrier:'DESTROY THE CARRIER'
+};
+function pendingSignals(){
+ return area.held&&totalPeople-waveSaves-people.length-escort.length===area.held?area.held:0;
+}
 function mapDraw(big){
  if(big)box(0,0,1600,900,'#020a12ed');
  const side=big?722:208,scale=side/Math.max(right,bottom),w=scale*right,h=scale*bottom,x=big?198:1494-w,y=big?450-h/2:31;
@@ -2311,17 +2951,19 @@ function mapDraw(big){
   panel(x-6,y+h+6,w+12,27);
   label((usingPad?'L2':'TAB')+'  /  CITY MAP',x+w/2,y+h+20,14,'#d5e5ee','center',false,1.4);
  }else{
-  label('NEW ROCHELLE   /   2184',969,152,19,ice,'left',false,3);
+  label(sectors[run.sector].name.toUpperCase()+'   /   2184',969,152,19,sectors[run.sector].color,'left',false,3);
   label(area.name.toUpperCase(),968,203,41,'#ffffff','left',true);
-  const items=[[ice,'R-17    /    Your position'],[mint,people.length+' waiting   •   '+escort.length+' following'],[gold,waveSaves+' of '+totalPeople+' safe at shuttle'],['#ff6853',foes.length+' machines still active'],[pink,locks()+' relay or carrier locks']];
+  const items=[[ice,'R-17    /    Your position'],[mint,people.length+' waiting   •   '+escort.length+' following'],[gold,waveSaves+' of '+totalPeople+' safe at shuttle'],['#ff6853',foes.length+' machines still active'],[pink,'Relay and carrier locks   '+locks()]];
   for(let i=0;i<5;i++){
    const [c,t]=items[i],Y=288+i*51;
    if(i===1||i===4)diamond(982,Y,7,c);else if(i===2)box(974,Y-8,16,16,c);else circle(982,Y,7,c);
    label(t,1012,Y,22,'#d7e5f1','left');
   }
-  label('Reach the green signals. Escort people',968,583,21,'white','left');
-  label('to the shuttle. Destroy the red diamonds',968,615,21,'white','left');
-  label('and return for departure.',968,647,21,'white','left');
+  const pending=pendingSignals();
+  if(pending)label(pending+' HIDDEN SIGNALS  /  EXPECT PATROLS',968,532,18,gold,'left',false,1);
+  label(pending?area.brief:'Reach the green signals.',968,578,21,'white','left');
+  label('Lead everyone to the yellow shuttle.',968,613,21,'white','left');
+  label('Break all red locks, then return to depart.',968,648,21,'white','left');
   label('RELEASE '+(usingPad?'L2':'TAB')+' TO RESUME',968,738,17,ice,'left',false,2);
  }
 }
@@ -2351,7 +2993,8 @@ function hud(){
  }
  if(flash>0){ctx.globalAlpha=flash;box(0,0,1600,900,'#deefff');ctx.globalAlpha=1}
  panel(34,27,376,117);box(34,27,4,117,accent);
- label(wave+'/'+run.plan.length+'   /   '+area.name.toUpperCase(),54,50,21,'white','left',true,1);
+ const stageTitle=wave+'/'+run.plan.length+'   /   '+area.name.toUpperCase();
+ label(stageTitle,54,50,stageTitle.length>28?18:21,'white','left',true,1);
  panel(34,152,376,40);box(34,152,4,40,gold);
  label('◎  '+(run.coins+run.stageCoins)+'   COINS',54,173,17,gold,'left',false,1);
  label('+'+run.stageCoins+' THIS STAGE',236,173,14,'#dcecf3','left',false,1);
@@ -2361,16 +3004,19 @@ function hud(){
  label('MACHINES   '+fmt(foes.length),200,121,16,muted,'left',false,1);
  mapDraw(false);
  const nearest=list=>list.slice().sort((a,b)=>distance(a,p)-distance(b,p))[0];
- const closestPerson=nearest(people),lock=nearest(foes.filter(q=>q.type>=4));
+ const held=pendingSignals(),order=held&&area.mission;
+ const targetType=order==='carrier'?5:order==='relay'?4:0;
+ const closestPerson=nearest(people),lock=nearest(foes.filter(q=>targetType?q.type===targetType:q.type>=4));
  cueRects=[];if(closestPerson)cue(closestPerson,mint,'RESCUE');
  if(escort.length||(!people.length&&!lock))cue(shuttle,gold,'EVAC');
- if(lock&&(!closestPerson||distance(p,lock)<850))cue(lock,pink,lock.name);
+ if(lock&&(targetType||!closestPerson||distance(p,lock)<850))cue(lock,pink,lock.name);
  for(const m of squad)if(m!==me&&m.hp>0&&!visible(m,780,430))cue(m,mint,m.name.toUpperCase());
  const down=squad.filter(m=>m.hp<=0&&m.downT>0);
  if(me.hp<=0&&me.downT>0)tagLabel('UNIT DOWN   /   REINFORCING IN '+Math.ceil(me.downT)+'s',800,420,pink,22);
  else if(down.length)tagLabel(down.map(m=>m.name.toUpperCase()+' DOWN '+Math.ceil(m.downT)+'s').join('   '),800,84,pink,15);
  let objective=escort.length?'LEAD SURVIVORS TO THE SHUTTLE':people.length?'REACH THE GREEN SIGNALS':locks()?'DESTROY THE RED LOCKS':'RETURN TO THE SHUTTLE';
- tagLabel(objective,800,48,'#f1f7fc',17);
+ if(held)objective=signalOrders[order]+'   /   REVEAL '+held+' SIGNALS';
+ tagLabel(objective,800,48,held?gold:'#f1f7fc',17);
  if(radio.length){
   const r=radio[0],a=clamp(Math.min(r.t*5,(r.d-r.t)*3),0,1);
   if(mode==='play')announce(r);
@@ -2463,12 +3109,13 @@ function syncToolbar(){
  $('audio').innerHTML=icon(opts.mute?'silent':'sound',26);
  $('audio').setAttribute('aria-label',opts.mute?'Enable sound':'Mute sound');
  $('device').className=pad?'active':'';
- $('device').innerHTML=pad?icon('pad',30)+(/dualsense|054c|wireless controller/i.test(pad.id)?'DualSense connected':'Controller connected'):icon('keys',27)+'Keyboard + mouse';
+ const touchPad=pad?.id.startsWith('Touch Controls');
+ $('device').innerHTML=touchPad?icon('pad',30)+'Touch controls':pad?icon('pad',30)+(/dualsense|054c|wireless controller/i.test(pad.id)?'DualSense connected':'Controller connected'):icon('keys',27)+'Keyboard + mouse';
  $('best').innerHTML='LV <b>'+levelOf()+'</b>&nbsp;&nbsp;'+icon('coin',24)+'<b style="color:#ffb435">'+profile.coins.toLocaleString()+'</b>&nbsp;&nbsp;'+icon('trophy',24)+'HIGH SCORE <b>'+fmt(opts.best,8)+'</b>';
  const command=(k,name)=>'<span class="group">'+k+name+'</span>';
- $('help').innerHTML=command(usingPad?key('L','ps'):key(mode==='upgrade'?'← →':'↑ ↓'),'NAVIGATE')+
+ $('help').innerHTML=touchPad?command(key('TAP'),'SELECT'):command(usingPad?key('L','ps'):key(mode==='upgrade'?'← →':'↑ ↓'),'NAVIGATE')+
  command(usingPad?key('×','ps'):key('ENTER'),mode==='upgrade'?'INSTALL':['weapons','gear','skins'].includes(mode)?'BUY / EQUIP':'SELECT')+
- (['guide','armory','settings','paused','deploy','weapons','gear','skins'].includes(mode)?command(usingPad?key('○','ps'):key('ESC'),mode==='paused'?'RESUME':'BACK'):'');
+ (['guide','armory','pilots','agent','multi','room','settings','paused','deploy','weapons','gear','skins'].includes(mode)?command(usingPad?key('○','ps'):key('ESC'),mode==='paused'?'RESUME':'BACK'):'');
 }
 function notify(s){
  $('notice').textContent=s;$('notice').classList.add('show');
@@ -2501,7 +3148,8 @@ function layout(){
 function fitChoices(){
  const el=$('choices');if(!el)return;
  el.style.transform='';
- if(uiBoost<=1||el.hidden||mode==='upgrade')return;
+ // The portrait home grid already fills its viewport. Scaling it clips the second column.
+ if(uiBoost<=1||el.hidden||mode==='upgrade'||(mode==='home'&&matchMedia('(max-aspect-ratio:4/5)').matches))return;
  const room=900-100-el.offsetTop,wide=1600-40-el.offsetLeft;
  const b=Math.max(1,Math.min(uiBoost,room/Math.max(1,el.offsetHeight),wide/Math.max(1,el.offsetWidth)));
  if(b>1){el.style.transformOrigin='0 0';el.style.transform='scale('+b.toFixed(3)+')'}
@@ -2556,8 +3204,14 @@ function select(i,quiet=false){
  const next=(i+choices.length)%choices.length;
  if(sel!==next&&!quiet)sound.fx('select');sel=next;
  [...$('choices').children].forEach((b,j)=>{b.classList.toggle('selected',sel===j);b.setAttribute('aria-current',String(sel===j))});
+ if(document.activeElement?.tagName!=='INPUT')$('choices').children[sel]?.focus({preventScroll:true});
  if(mode==='weapons')showPreview();
  if(mode==='deploy')stripMap();
+ if(mode==='pilots'){
+  const role=duoRoles[sel],preview=$('pilotPreview');
+  preview.hidden=!role;
+  if(role)preview.innerHTML='<div class="eyebrow" style="color:'+role.color+'">'+role.title+'</div><h2>'+role.name.toUpperCase()+'</h2><p>'+role.brief+'</p>';
+ }
 }
 function activate(d=1){
  let row=choices[sel];if(!row)return;
@@ -2569,8 +3223,9 @@ function back(){
  else if(mode==='paused')startPlay();
  else if(mode==='over'||mode==='won')leaveRun();
  else if(['weapons','gear','skins'].includes(mode))screen('armory');
- else if(mode==='deploy')screen(isHost()?'room':'home');
- else if(mode==='armory'||mode==='multi')screen('home');
+ else if(mode==='agent')screen('pilots');
+ else if(mode==='deploy')screen(isHost()?'room':duoRole==='solo'?'home':'pilots');
+ else if(mode==='armory'||mode==='multi'||mode==='pilots')screen('home');
  else if(mode==='joincode')screen('multi');
  else if(mode==='finding')cancelFind();
  else if(mode==='room')leaveRoom();
@@ -2583,9 +3238,14 @@ function leaveRun(){
  screen('home');
 }
 function openMenu(name){parentMenu=mode==='paused'?'paused':'home';screen(name)}
+// A connection lasts for one run. Cancel pending decisions between stages and on pause.
+addEventListener('pagehide',()=>dock.revoke());
 function screen(name){
+ if(['home','multi','room','pilots','agent'].includes(name))dock.revoke();
+ else if(dock.enabled&&name!=='play')dock.reset();
  if(name!=='play')stopVoice();
  mode=name;sel=0;choices=[];keys.clear();mouse.held=false;waitRelease=true;
+ if(name==='home'||name==='multi'||name==='room')duoSelect('solo');
  if(name==='home'){parentMenu='home';persist()}
  const live=mode==='play',behind=live||isPause()||mode==='over'||mode==='won'||mode==='upgrade';
  $('world').hidden=$('arena').hidden=!behind;mapHeld=false;$('veil').hidden=live||mode==='home';
@@ -2600,7 +3260,25 @@ function screen(name){
  let content='',initial=0;
  const add=(name,icon,go,extra={})=>choices.push({name,icon,go,...extra});
  if(mode==='home'){
-  add('Solo','play',()=>screen('deploy'));add('Multiplayer','drone',()=>screen('multi'));add('Armory','aim',()=>screen('armory'));add('How to play','pad',()=>openMenu('guide'));add('Settings','gear',()=>openMenu('settings'));
+  add('Solo','play',()=>screen('deploy'));add('Multiplayer','drone',()=>screen('multi'));add('Armory','aim',()=>screen('armory'));add('How to play','pad',()=>openMenu('guide'));add('AI Pilots','drone',()=>screen('pilots'));add('Settings','gear',()=>openMenu('settings'));
+ }else if(mode==='pilots'){
+  content=heading('Local run  /  One AI seat','AI Pilots')+
+   '<p>You control R-17. Only your own rescues and kills earn rewards. Reach the shuttle yourself to finish the stage.</p><div class="preview" id="pilotPreview"></div>';
+  for(const role of duoRoles)add(role.title,role.icon,()=>{duoSelect(role.id);screen('deploy')});
+  add('Agent dock','keys',()=>screen('agent'));
+  add('Back','back',back);
+  initial=Math.max(0,duoRoles.findIndex(r=>r.id===duoRole));
+ }else if(mode==='agent'){
+  const canLink=['http:','https:'].includes(location.protocol);
+  content=heading('Optional  /  One AI seat','Agent dock')+
+   '<p>'+(canLink?'Connect to your adapter at 127.0.0.1:42428. It receives nearby game positions and may forward them to your chosen model.':'Run node city/agent-kit/adapter.cjs, then open http://127.0.0.1:42428 in your browser to connect an agent.')+'</p>'+
+   '<p class="localnote">You control R-17. If your agent goes quiet, the built-in pilot takes over. Disconnect from Pause.</p>';
+  if(canLink)for(const role of duoRoles)add('Connect '+role.id,role.icon,()=>{
+   duoSelect(role.id);
+   if(!dock.connect(true)){duoSelect('solo');notify('Agent unavailable. Choose a built-in pilot.');return}
+   screen('deploy');
+  });
+  add('Back','back',back);
  }else if(mode==='guide'){
   content=heading('Field manual','How to play')+
    '<p>You are R-17, a rescue android. Reach <strong style="color:#64ffcb">green signals</strong> and lead people to the <strong style="color:#ffc264">shuttle</strong>. Destroy red relays to free a patrol dog. Defeat the final carrier and return to the shuttle.</p>'+
@@ -2615,11 +3293,12 @@ function screen(name){
   });
   add('Back','back',back);
  }else if(mode==='multi'){
-  content=heading(callsign()+'  /  Level '+levelOf(),'Multiplayer')+'<p>Up to '+MAX_SQUAD+' players on one board. Split up anywhere; your squad shows green on the map.</p>'+(window.C42?.channel?'':'<p class="localnote">Test mode: rooms only connect tabs of this browser until online play opens.</p>');
+  content=heading(escapeHTML(callsign())+'  /  Level '+levelOf(),'Multiplayer')+'<p>Up to '+MAX_SQUAD+' players. Look for your team in green on the map.</p>';
   add('Create public room','drone',()=>createRoom(true));
   add('Create private room','lock',()=>createRoom(false));
   add('Join with code','keys',()=>screen('joincode'));
   add('Find room','map',findRoom);
+  content+=linkMenu(add);
   add('Back','back',back);
  }else if(mode==='joincode'){
   content=heading('Multiplayer','Join with code')+'<p>Type the 5-character code your friend sees in their room.</p><input id="codein" class="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC23" aria-label="Room code">';
@@ -2630,7 +3309,7 @@ function screen(name){
   add('Cancel','back',cancelFind);
  }else if(mode==='room'){
   const host=isHost(),list=net.members.map(x=>'<div class="member"><b>'+escapeHTML(x.name)+'</b><span>LV '+(x.level|0)+(x.id===(net.hostId||net.me)?'  /  HOST':'')+(x.id===net.me?'  /  YOU':'')+'</span></div>').join('');
-  content=heading((net.public?'Public':'Private')+' room  /  '+net.members.length+' of '+MAX_SQUAD,'Room '+net.code)+
+  content=heading((net.public?'Public':'Private')+' room  /  '+net.members.length+' of '+MAX_SQUAD+roomLinkLabel(),'Room '+net.code)+
    '<p>'+(net.public?'Anyone can join with Find room, or with this code.':'Only people with this code can join.')+'</p><div class="roster">'+list+'</div>';
   if(host)add('Start run','play',()=>screen('deploy'));
   else add('Waiting for the host to start','pad',()=>notify('The host picks the section and starts the run'));
@@ -2640,7 +3319,7 @@ function screen(name){
   add('Leave room','back',leaveRoom);
  }else if(mode==='deploy'){
   const L=levelOf(),next=xpFor(L+1),prev=xpFor(L);
-  content=heading('Level '+L+'  /  '+(profile.xp-prev).toLocaleString()+' of '+(next-prev).toLocaleString()+' XP to level '+(L+1),'The Strip')+
+  content=heading((duoRole==='solo'?'':(dock.enabled?'Agent · ':'')+duoRole+'  /  ')+'Level '+L+'  /  '+(profile.xp-prev).toLocaleString()+' of '+(next-prev).toLocaleString()+' XP to level '+(L+1),'The Strip')+
    '<p>Las Vegas, 2184. Work up the Strip. Clear a section and reach its level to open the next.</p><div class="stripmap" id="stripmap"></div>';
   sectors.forEach((q,i)=>{
    add(q.name,sectorOpen(q)?'map':'lock',()=>{
@@ -2688,12 +3367,14 @@ function screen(name){
  }else if(mode==='paused'||mode==='over'||mode==='won'){
   const paused=mode==='paused',won=mode==='won';
   const sec=sectors[run.sector];
-  content=heading(won?sec.name+' cleared':paused?area.name+'  /  Stage '+wave+' of '+run.plan.length:'Rescue unit offline  /  stage '+wave+' of '+run.plan.length,won?'Last signal':paused?'Paused':'Signal lost')+
+  const status=won?sec.name+' cleared':paused?area.name+'  /  Stage '+wave+' of '+run.plan.length:'Rescue unit offline  /  stage '+wave+' of '+run.plan.length;
+  content=heading(duoRole==='rival'?duoResult(won||(!paused&&!run.retries)):status,won?'Last signal':paused?'Paused':'Signal lost')+
    '<div class="stats">'+[['SCORE',fmt(score,8)],['STAGE',wave+'/'+run.plan.length],['COINS',(run.coins+(paused?run.stageCoins:0))+' ◎'],['LEVEL',levelOf()],['RESCUED',saves]].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('')+'</div>';
   if(won)content+='<p>'+saves+' residents made it out. Run bonus included: you banked '+run.coins+' coins this run.'+(levelOf()>run.startLevel?' Level up! You are now level '+levelOf()+'.':'')+'</p>';
   if(mode==='over')content+='<p>'+(run.stageCoins?'Lost '+run.stageCoins+' unbanked coins from this stage. ':'')+'Banked this run: '+run.coins+' coins.'+(run.retries?' One backup signal left: retry this stage once.':' No backup signals left.')+'</p>';if(paused){add('Resume','play',startPlay);add('How to play','pad',()=>openMenu('guide'));add('Settings','gear',()=>openMenu('settings'))}
   else if(isClient()){add('Waiting for the host','pad',()=>notify('The host decides what happens next'));add('Leave room','back',leaveRoom)}
-  else if(won)add(isHost()?'Back to the room':'Return to base','home',leaveRun);else{if(run.retries)add('Retry stage','play',()=>{run.retries--;run.stageCoins=0;retry()});add(isHost()?'Back to the room':'Return to base','home',leaveRun)}
+  else if(won)add(isHost()?'Back to the room':'Return to base','home',leaveRun);else{if(run.retries)add('Retry stage','play',()=>{run.retries--;run.stageCoins=0;duoRetry()});add(isHost()?'Back to the room':'Return to base','home',leaveRun)}
+  if(paused&&dock.enabled)add('Disconnect agent','keys',()=>{dock.revoke();screen('paused');notify('Built-in pilot active')});
   if(paused)add(isClient()?'Leave room':isHost()?'End run for the squad':'Abandon run','home',leaveRun);
  }else if(mode==='upgrade'){
   const nx=stageArea(wave+1);
@@ -2708,6 +3389,7 @@ function screen(name){
   b.onclick=e=>{select(i,true);activate(Number(e.target.dataset.dir)||1)};
  });
  select(initial,true);syncToolbar();fitChoices();
+ if(mode==='joincode')$('codein').focus({preventScroll:true});
 }
 
 
@@ -2756,7 +3438,7 @@ function poll(dt){
  }
  const changed=next?.index!==pad?.index;pad=next;
  if(changed){
-  if(pad){usingPad=true;notify(/054c|dualsense|wireless controller/i.test(pad.id)?'DualSense connected':'Controller connected')}
+  if(pad){usingPad=true;if(!pad.id.startsWith('Touch Controls'))notify(/054c|dualsense|wireless controller/i.test(pad.id)?'DualSense connected':'Controller connected')}
   syncToolbar();
  }
  if(!pad){triggerMap=false;return;}
@@ -2790,6 +3472,7 @@ function poll(dt){
   else if(tap(cancel)||tap(9)&&mode==='paused')back();
  }
  prevBtns=b;
+ if(pad.id.startsWith("Touch Controls"))pad.afterPoll?.forEach(sample=>sample());
 }
 function noticeDisconnect(){notify('Controller disconnected  /  press a button to reconnect')}
 function mouseAt(e){
@@ -2810,7 +3493,7 @@ addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
 addEventListener('wheel',e=>{if(mode==='play')swap(player.gun+Math.sign(e.deltaY))});
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
- if(e.target?.tagName==='INPUT'){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();activate()}else if(e.code==='Escape')back();return}
+ if(e.target?.tagName==='INPUT'){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();select(0,true);activate()}else if(e.code==='Escape')back();return}
  const k=e.code;
  if(['Space','Enter','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(k))e.preventDefault();
  if(e.repeat)return;
@@ -2851,7 +3534,7 @@ function frame(ms){
  if(mode==='play'){
   if(!mapHeld)accumulator+=dt;else{actions.dash=actions.nova=false;accumulator=0;}
   while(accumulator>=1/120&&mode==='play'){step(1/120);accumulator-=1/120}
-  if(mode==='play')paint();
+  if(mode==='play'){paint();drawDuo()}
  }else{
   accumulator=0;
   if(!$('weather').hidden&&ms-lastRain>32){weather();lastRain=ms}
@@ -2865,5 +3548,30 @@ Promise.all([$('road').decode(),$('wall').decode(),$('sky').decode()]).then(()=>
  requestAnimationFrame(frame);
 }).catch(err=>{console.error(err);notify('Could not load city. Reopen this file in Edge or Chrome.');});
 
+
+// The menu is live throughout the credits. Let the regular controls handle the same input.
+(()=>{
+ const intro=$('intro'),skip=$('skip'),key='channel42.lastsignal.intro.1';
+ const focusChoice=()=>$('choices').querySelector('.selected')?.focus({preventScroll:true});
+ focusChoice();
+ try{if(localStorage.getItem(key))return;localStorage.setItem(key,'seen')}catch{}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const events=new AbortController();
+ function finish(){
+  events.abort();
+  clearTimeout(timer);
+  intro.hidden=skip.hidden=true;
+  if(mode==='home')focusChoice();
+ }
+ function watchPad(){
+  if(intro.hidden)return;
+  if(mode!=='home'||prevBtns.some(Boolean)||Math.hypot(...leftStick,...rightStick)>.12)finish();
+  else requestAnimationFrame(watchPad);
+ }
+ intro.hidden=skip.hidden=false;
+ for(const type of ['keydown','click'])addEventListener(type,finish,{signal:events.signal});
+ const timer=setTimeout(finish,2900);
+ requestAnimationFrame(watchPad);
+})();
 </script>
 </body></html>
