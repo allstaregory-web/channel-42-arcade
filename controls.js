@@ -4,7 +4,7 @@ const arcadeControls = (() => {
   const touch = new Set([
     'plush', 'parkour', 'circuit', 'bounce', 'breakaway', 'rolling', 'gates',
     'shake', 'marbledrift', 'pop', 'tilt', 'classic', 'breakfast', 'spinner',
-    'free', 'pocket-recess', 'last-strip-touch', 'touch', 'overrun', 'slab', 'deck16'
+    'free', 'pocket-recess', 'swarm-shift', 'last-strip-touch', 'touch', 'overrun', 'slab', 'deck16'
   ]);
   const pad = new Set([
     'overrun', 'strip', 'slab', 'deck16', 'deck15', 'last', 'last-original',

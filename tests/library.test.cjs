@@ -57,7 +57,7 @@ test('every published entry has a controls classification',()=>{
   const {run}=openLibrary(false);
   assert.equal(run('games.filter(g=>!phoneGame(g.id)&&!padGame(g.id)).length'),0);
   assert.equal(run("games.filter(g=>g.html&&!phoneGame(g.id)).length"),0);
-  assert.equal(run("games.filter(g=>!g.parent&&phoneGame(g.id)).length"),18);
+  assert.equal(run("games.filter(g=>!g.parent&&phoneGame(g.id)).length"),19);
   assert.equal(run("games.filter(g=>!g.parent&&padGame(g.id)).length"),11);
 });
 test('phone defaults to touch and never creates a Strip link, including search and favorites',()=>{
@@ -110,7 +110,7 @@ test('old Last Signal links use the correct touch builds and PC-only bookmarks s
 });
 test('desktop keeps both Overrun boards, both Last Signal inputs and filter choices',()=>{
   const {frames,nodes,run,links}=openLibrary(false);
-  assert.equal(nodes.grid.childElementCount,27);
+  assert.equal(nodes.grid.childElementCount,28);
   assert.equal(nodes.playFeature.href,'#play/last');
   assert.equal(nodes.signalLaunch.href,'#play/last-strip-touch');
   nodes.next.onclick();assert.equal(nodes.stripLaunch.href,'#play/strip');
@@ -121,9 +121,38 @@ test('desktop keeps both Overrun boards, both Last Signal inputs and filter choi
   nodes.board.onclick();assert.equal(frames[2].src,'games/2184/play.html');
   run('leave()');
   nodes.filters.children[1].onclick();
-  assert.equal(nodes.grid.childElementCount,18);
+  assert.equal(nodes.grid.childElementCount,19);
   assert.ok(!links().includes('#play/strip'));
   nodes.filters.children[2].onclick();
   assert.equal(nodes.grid.childElementCount,11);
   assert.ok(links().includes('#play/strip'));assert.ok(!links().includes('#play/plush'));
+});
+test('SWARM SHIFT keeps the standalone release and its two input modes',()=>{
+  const game = fs.readFileSync(__dirname + '/../games/swarm-shift/index.html');
+  assert.equal(game.length,36978);
+  assert.equal(require('node:crypto').createHash('sha256').update(game).digest('hex'),
+    'f515b807f78019dd57f271f83feb69d9c740f3113dc77f172aa9e1b49efdabba');
+  for(const handheld of [true,false]){
+    const {nodes,frames,run,links}=openLibrary(handheld);
+    const entry=run("byId('swarm-shift')");
+    assert.equal(links().filter(l=>l==='#play/swarm-shift').length,1);
+    assert.equal(entry.src,'games/swarm-shift/index.html');
+    assert.equal(entry.cover,'games/swarm-shift/cover.webp');
+    assert.ok(fs.existsSync(__dirname + '/../' + entry.cover));
+    assert.equal(run("platformLabel(byId('swarm-shift'))"),'Phone touch · Keyboard + mouse');
+    nodes.filters.children[2].onclick();
+    assert.ok(!links().includes('#play/swarm-shift'));
+    nodes.filters.children[1].onclick();
+    assert.ok(links().includes('#play/swarm-shift'));
+    nodes.filters.children[5].onclick();
+    nodes.find.value='swarm shift';nodes.find.oninput();
+    assert.deepEqual(links(),['#play/swarm-shift']);
+    run("location.hash='#play/swarm-shift';route()");
+    assert.equal(frames[0].src,entry.src+(handheld?'?touch=on':''));
+    assert.ok(nodes.board.hidden);
+    nodes.help.onclick();
+    assert.match(nodes.keys.textContent,/Drag a second finger/);
+    assert.match(nodes.keys.textContent,/WASD.*Space.*EMP.*P to pause/);
+    run('leave()');assert.equal(nodes.surface.children.length,0);
+  }
 });
